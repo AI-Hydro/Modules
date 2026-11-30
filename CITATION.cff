@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: "If you use these lessons or code, please cite them as below (no DOI has been issued yet)."
+title: "AI-Hydro Learning Modules"
+type: dataset
+authors:
+  - family-names: Galib
+    given-names: Mohammad
+    affiliation: "Purdue University"
+repository-code: "https://github.com/AI-Hydro/Modules"
+url: "https://github.com/AI-Hydro/Modules"
+license: CC-BY-4.0
+abstract: >-
+  Interactive hydrology lessons and courses for AI-Hydro: self-contained HTML modules with
+  executable Python cells, a static catalogue API, and the scripts that build and check them.
+  Lesson content is CC BY 4.0; code is MIT (see LICENSE and LICENSE-CODE).
+keywords:
+  - hydrology
+  - education
+  - interactive learning
+  - AI-Hydro

@@ -9,7 +9,8 @@ Checks (exit 1 on any failure):
     (scripts/build_modules.py embedded_manifest), so the two never disagree;
   * the module footer shows the manifest version;
   * each course.json lists only modules that exist, its prerequisite graph is acyclic and refers to
-    modules of the course, and each module's courseId / courseOrder match the course.
+    modules of the course, and each module's courseId / courseOrder match the course; a module no course lists is standalone and
+    must carry neither field.
 
 Usage:  python scripts/validate_manifests.py
 """
@@ -56,6 +57,8 @@ def check_module(d: Path) -> list[str]:
         errs.append(f"{d.name}: estimatedMinutes must be a positive integer")
     if not (isinstance(m["tags"], list) and all(isinstance(t, str) and t for t in m["tags"])):
         errs.append(f"{d.name}: tags must be a non-empty list of strings")
+    if "contributors" in m and not (isinstance(m["contributors"], list) and all(isinstance(c, str) and c.strip() for c in m["contributors"])):
+        errs.append(f"{d.name}: contributors must be a list of \"Name, Institution\" strings")
     if "citation" in m and not (isinstance(m["citation"], dict) and str(m["citation"].get("text", "")).strip()):
         errs.append(f"{d.name}: citation must be an object with text")
     html = (d / "module.html").read_text(encoding="utf-8")
@@ -124,6 +127,17 @@ def main() -> int:
     ids = {d.name for d in dirs}
     for path, c in courses():
         errs += check_course(path, c, ids)
+    # a module is standalone or a member of exactly one course: it may not claim a course that does not list it
+    members = {m["id"] for _, c in courses() for m in c.get("modules", [])}
+    for d in dirs:
+        mp = d / "manifest.json"
+        if mp.exists() and d.name not in members:
+            try:
+                man = read_json(mp)
+            except json.JSONDecodeError:
+                continue
+            if "courseId" in man or "courseOrder" in man:
+                errs.append(f"{d.name}: manifest has courseId/courseOrder but no course.json lists it (remove them for a standalone lesson)")
     for e in errs:
         print("FAIL " + e)
     if not errs:

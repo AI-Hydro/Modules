@@ -45,3 +45,9 @@ Added per-file sha256 and `content_sha256` to the generated API, the risky-call 
 Verification: `/opt/miniconda3/bin/python -s -E -m pytest tests`, `node --test tests/js/*.test.js` and the scripts of the PR workflow.
 Not done: the ruleset's required-review rule (owner setting; blocked by the `build-api.yml` push to `main`), and Studio-side verification of the hashes (step 2, extension repository).
 
+## 2026-11-30 — Contribution-ready (branch feat/contrib-ready, stacked on PR #8)
+
+Implemented the pre-AGU contribution fixes of `docs/vision-2040/findings/skills-community-scout-2026-11-30.md` (see CHANGELOG.md): licences, standalone lessons, CITATION.cff and CONTRIBUTORS.md, reactions job removed, complete CONTRIBUTING checklist.
+Verification: the commands of CONTRIBUTING.md "Checks" plus `gen_contributors.py --check`; real counts in the hand-off report.
+Not done: the Skills-repo and extension-side authoring-skill fixes of the same scout report; a branch-protection setting for `main`; a DOI for CITATION.cff.
+

@@ -19,17 +19,31 @@ def embedded(mod):
     return json.loads(m.group(1))
 
 
-def test_every_course_module_exists_and_every_directory_has_a_manifest():
-    course = json.loads((ROOT / "courses/intro-to-hydrology/course.json").read_text())
-    for m in course["modules"]:
-        assert (MODULES / m["id"] / "module.html").exists(), m["id"]
+def test_every_directory_has_a_manifest_and_course_members_exist():
+    """A module may be standalone (no courseId) or belong to a course. Either way: valid manifest,
+    unique id, and every course member must exist with a matching courseId and courseOrder."""
+    ids = []
     for mod in IDS:
         assert (MODULES / mod / "manifest.json").exists(), mod
-    # the module directories and the course are the same set, in the manifests' courseOrder
-    assert sorted(m["id"] for m in course["modules"]) == IDS
-    for i, m in enumerate(course["modules"], 1):
-        man = json.loads((MODULES / m["id"] / "manifest.json").read_text())
-        assert man["courseOrder"] == i, m["id"]
+        ids.append(json.loads((MODULES / mod / "manifest.json").read_text())["moduleId"])
+    assert len(ids) == len(set(ids)), "moduleId values must be unique"
+    course_ids = set()
+    members = set()
+    for cpath in sorted((ROOT / "courses").glob("*/course.json")):
+        course = json.loads(cpath.read_text())
+        course_ids.add(course["courseId"])
+        for i, m in enumerate(course["modules"], 1):
+            assert (MODULES / m["id"] / "module.html").exists(), m["id"]
+            man = json.loads((MODULES / m["id"] / "manifest.json").read_text())
+            assert man["courseId"] == course["courseId"], m["id"]
+            assert man["courseOrder"] == i, m["id"]
+            assert m["id"] not in members, f"{m['id']} listed in two courses"
+            members.add(m["id"])
+    for mod in IDS:
+        man = json.loads((MODULES / mod / "manifest.json").read_text())
+        if mod not in members:
+            # standalone: no course claims it, so it must not claim a course either
+            assert "courseId" not in man and "courseOrder" not in man, mod
 
 
 @pytest.mark.parametrize("mod", IDS)
