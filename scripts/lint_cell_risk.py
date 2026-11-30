@@ -17,11 +17,15 @@ Flagged:
   py3dep / pydaymet / ee                                         network access
   shutil.rmtree / os.remove / os.unlink / os.rmdir / os.removedirs / Path.unlink / .rmdir    deletion
   eval / exec / compile / __import__ / importlib.import_module   dynamic code
+  asyncio.create_subprocess_* / os.kill                          run or signal a process
+  (import aliases are resolved: `import os as o; o.system(..)` is flagged)
   ctypes / pickle / marshal / webbrowser                         native code, unsafe load, opens a browser
   open(...) for writing, Path.write_text/write_bytes, savefig/to_csv/np.save...
       when the target is an absolute path, "~", "..", or a name built from os.environ / expanduser
       (a plain relative name is the working directory and is allowed)
   os.environ / os.getenv                                          reading the environment
+
+Not covered: page JavaScript (see check_csp.py) and reads of absolute paths.
 
 Usage:  python scripts/lint_cell_risk.py              all modules (needs node, like render_static_outputs.py)
         python scripts/lint_cell_risk.py <module-id>...
@@ -39,10 +43,11 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from repo_lib import ROOT  # noqa: E402
 
-NETWORK = {"socket", "requests", "urllib", "urllib3", "http", "httpx", "aiohttp", "ftplib", "smtplib", "telnetlib",
-           "websocket", "websockets", "xmlrpc", "dataretrieval", "pygeohydro", "pynhd", "py3dep",
+# whole top-level modules that mean network access; urllib / http / xmlrpc are judged by submodule below
+NETWORK = {"socket", "requests", "urllib3", "httpx", "aiohttp", "ftplib", "smtplib", "telnetlib",
+           "websocket", "websockets", "dataretrieval", "pygeohydro", "pynhd", "py3dep",
            "pydaymet", "ee", "geemap"}
-NETWORK_DOTTED = {"http.client", "http.server", "urllib.request"}
+NETWORK_DOTTED = ("http.client", "http.server", "urllib.request", "xmlrpc.client", "xmlrpc.server")
 OTHER_MODULES = {"subprocess": "subprocess", "ctypes": "native code (ctypes)", "pickle": "pickle (unsafe to load)",
                  "marshal": "marshal", "webbrowser": "opens a browser", "multiprocessing": "spawns processes",
                  "pty": "pty"}
@@ -54,8 +59,11 @@ CALLS = {
     "importlib.import_module": "dynamic import", "__import__": "dynamic import",
     "eval": "dynamic code (eval)", "exec": "dynamic code (exec)", "compile": "dynamic code (compile)",
     "os.getenv": "reads the environment", "os.putenv": "changes the environment",
+    "os.kill": "signals a process", "os.killpg": "signals a process",
+    "builtins.exec": "dynamic code (exec)", "builtins.eval": "dynamic code (eval)", "builtins.compile": "dynamic code (compile)",
 }
-CALL_PREFIXES = {"os.exec": "replaces the process", "os.spawn": "runs another program", "subprocess.": "runs another program"}
+CALL_PREFIXES = {"os.exec": "replaces the process", "os.spawn": "runs another program", "subprocess.": "runs another program",
+                 "asyncio.create_subprocess_": "runs another program"}
 METHODS_DELETE = {"unlink", "rmdir"}
 WRITE_METHODS = {"write_text", "write_bytes"}
 SAVE_FUNCS = {"savefig", "to_csv", "to_json", "to_parquet", "to_pickle", "to_excel", "save", "savez", "savez_compressed", "savetxt"}
@@ -70,6 +78,31 @@ def dotted(node: ast.AST) -> str:
         parts.append(node.id)
         return ".".join(reversed(parts))
     return ""
+
+
+def aliases_of(tree: ast.AST) -> dict[str, str]:
+    """local name -> what it stands for, from `import os as o`, `from os import system as s` and the plain forms."""
+    out: dict[str, str] = {}
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            for a in node.names:
+                out[a.asname or a.name.split(".")[0]] = a.name if a.asname else a.name.split(".")[0]
+        elif isinstance(node, ast.ImportFrom) and node.module and not node.level:
+            for a in node.names:
+                out[a.asname or a.name] = f"{node.module}.{a.name}"
+    return out
+
+
+def resolve(name: str, aliases: dict[str, str]) -> str:
+    head, _, rest = name.partition(".")
+    full = aliases.get(head)
+    if full is None:
+        return name
+    return f"{full}.{rest}" if rest else full
+
+
+def is_network(n: str) -> bool:
+    return n.split(".")[0] in NETWORK or any(n == d or n.startswith(d + ".") for d in NETWORK_DOTTED)
 
 
 def outside_cwd(node: ast.AST) -> str | None:
@@ -103,16 +136,20 @@ def write_mode(call: ast.Call) -> bool:
 
 def lint_ast(tree: ast.AST) -> list[tuple[int, str]]:
     out: list[tuple[int, str]] = []
+    aliases = aliases_of(tree)
 
     def add(node: ast.AST, msg: str) -> None:
         out.append((getattr(node, "lineno", 0), msg))
 
     for node in ast.walk(tree):
         if isinstance(node, (ast.Import, ast.ImportFrom)):
-            names = [a.name for a in node.names] if isinstance(node, ast.Import) else [node.module or ""]
+            if isinstance(node, ast.Import):
+                names = [a.name for a in node.names]
+            else:   # `from urllib import request` is urllib.request; `from urllib import parse` is not network
+                names = [f"{node.module}.{a.name}" for a in node.names] if node.module and not node.level else []
             for n in names:
                 top = n.split(".")[0]
-                if top in NETWORK or n in NETWORK_DOTTED:
+                if is_network(n):
                     add(node, f"imports {n}: network access")
                 elif top in OTHER_MODULES:
                     add(node, f"imports {n}: {OTHER_MODULES[top]}")
@@ -125,7 +162,9 @@ def lint_ast(tree: ast.AST) -> list[tuple[int, str]]:
                     if a.name in ("rmtree", "move"):
                         add(node, f"imports shutil.{a.name}")
         elif isinstance(node, ast.Call):
-            name = dotted(node.func)
+            name = resolve(dotted(node.func), aliases)
+            if is_network(name) and name.split(".")[0] in ("urllib", "http", "xmlrpc"):
+                add(node, f"{name}(): network access")
             if name in CALLS:
                 add(node, f"{name}(): {CALLS[name]}")
             else:
@@ -150,7 +189,7 @@ def lint_ast(tree: ast.AST) -> list[tuple[int, str]]:
                     why = outside_cwd(node.args[0])
                     if why:
                         add(node, f".{meth}() writes, {why}")
-        elif isinstance(node, ast.Attribute) and dotted(node) == "os.environ":
+        elif isinstance(node, ast.Attribute) and resolve(dotted(node), aliases) == "os.environ":
             add(node, "os.environ: reads the environment")
     return sorted(set(out))
 

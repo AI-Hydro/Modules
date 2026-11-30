@@ -44,6 +44,7 @@ The old `certified` / `certified_at` fields are gone: a "certified" badge implie
 - `content_sha256` is the SHA-256 of the text made of one line `"<sha256>  <path>\n"` per file, in `files` order (the `sha256sum` format). From the repository root: `sha256sum <the paths> | sha256sum`.
 - A client that verifies the download compares the bytes it received with `sha256`; a change of `content_sha256` between two reads of the index means the module's content changed.
 - This index is itself a file on `main` (and GitHub Pages), so the hashes protect against a changed file with an unchanged index, not against a compromised `main`. Review of what is merged (CONTRIBUTING "Security review") is the control for that.
+- The `Build Modules API` bot re-hashes whatever is on `main`, so the hashes attest that the index and the files agree, not that anyone reviewed them. Branch protection and review are the real control.
 
 ## `courses.json`
 

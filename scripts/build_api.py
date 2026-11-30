@@ -113,7 +113,7 @@ def build_courses(existing: dict[str, dict]) -> list[dict]:
         # installCourse fetches course.json (manifestUrl) and each member's downloadUrl.
         member_urls = []
         for m in c["modules"]:
-            member_urls.append(m.get("downloadUrl") or f"{RAW}/modules/{m['id']}/module.html")
+            member_urls.append(m["downloadUrl"])   # required by validate_manifests.py
         item.update(hashed_files([raw_path(item["manifestUrl"])] + [raw_path(u) for u in member_urls]))
         prev = existing.get(c["courseId"], {})
         item["updatedAt"] = git_date(rel) or prev.get("updatedAt", "")

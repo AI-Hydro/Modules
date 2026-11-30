@@ -41,8 +41,11 @@ def test_course_hashes_equal_the_files(entry):
     check_entry(entry)
     urls = {RAW + f["path"] for f in entry["files"]}
     assert entry["manifestUrl"] in urls
-    for m in json.loads((ROOT / "courses/intro-to-hydrology/course.json").read_text())["modules"]:
+    course = next(json.loads(p.read_text()) for p in sorted((ROOT / "courses").glob("*/course.json"))
+                  if json.loads(p.read_text())["courseId"] == entry["courseId"])
+    for m in course["modules"]:
         assert m["downloadUrl"] in urls, m["id"]
+    assert len(entry["files"]) == len(course["modules"]) + 1
 
 
 def test_lint_flags_risky_calls_and_passes_plain_code():
@@ -57,3 +60,20 @@ def test_lint_flags_risky_calls_and_passes_plain_code():
         assert needle in msgs, needle
     plain = "import numpy as np\nimport matplotlib.pyplot as plt\nx = np.arange(5)\nplt.plot(x)\nplt.savefig('fig.png')\nopen('out.txt','w')\n"
     assert lint_cell_risk.lint_source(plain) == ([], True)
+
+
+def lint_msgs(src):
+    return " | ".join(m for _, m in lint_cell_risk.lint_source(src)[0])
+
+
+def test_lint_resolves_aliases_and_new_calls():
+    msgs = lint_msgs("import os as o\nimport shutil as sh\nfrom os import system as run\nimport builtins\nimport asyncio\n"
+                     "o.system('x')\nsh.rmtree('d')\nrun('y')\no.kill(1, 9)\nbuiltins.exec('1')\nasyncio.create_subprocess_exec('ls')\n")
+    for needle in ("os.system(): runs", "shutil.rmtree", "os.system", "os.kill", "builtins.exec", "asyncio.create_subprocess_"):
+        assert needle in msgs, (needle, msgs)
+
+
+def test_lint_urllib_only_network_submodules():
+    assert lint_cell_risk.lint_source("from urllib import parse\nimport urllib.parse\nparse.quote('a')\n") == ([], True)
+    assert "network" in lint_msgs("from urllib import request\n")
+    assert "network" in lint_msgs("import urllib.request as ur\nur.urlopen('http://x')\n")

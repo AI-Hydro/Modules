@@ -102,5 +102,12 @@ jobs:
             echo "No changes to the API files"
           else
             git commit -m "ci: rebuild api/modules.json and api/courses.json [skip ci]"
-            git push
+            # a concurrent push to main must not leave a stale index: rebase onto it and retry (3 tries)
+            for attempt in 1 2 3; do
+              git pull --rebase origin main && git push && exit 0
+              echo "push attempt $attempt failed, retrying"
+              sleep $((attempt * 5))
+            done
+            echo "could not push the rebuilt API after 3 attempts" >&2
+            exit 1
           fi

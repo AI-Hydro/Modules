@@ -1,4 +1,4 @@
 # Every change to this repository needs review by the owner. Studio runs the Python in modules/ on a
 # learner's machine, so what is merged here is the safety control for that code (ADR-010, CONTRIBUTING
-# "Security review"). Requiring code-owner review is a branch-ruleset setting the owner enables.
+# "Security review"). This takes effect once the required-review rule of the `main` ruleset is enabled (pending).
 *       @galib9690

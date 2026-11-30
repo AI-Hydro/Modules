@@ -22,7 +22,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from build_modules import embedded_manifest  # noqa: E402
-from repo_lib import ROOT, courses, read_json  # noqa: E402
+from repo_lib import ROOT, courses, raw_path, read_json  # noqa: E402
 
 REQUIRED = ["moduleId", "title", "description", "version", "license", "author", "topic", "level", "estimatedMinutes", "tags", "requires"]
 LEVELS = {"intro", "intermediate", "advanced"}
@@ -81,6 +81,13 @@ def check_course(path: Path, c: dict, ids: set[str]) -> list[str]:
     for m in mods:
         if m["id"] not in ids:
             errs.append(f"{name}: module {m['id']!r} has no modules/{m['id']}/")
+        # required: the API hashes the file this URL names, and the extension fetches exactly this URL
+        # (it would otherwise resolve `path` against the manifest URL, which this repo does not hash)
+        try:
+            if raw_path(m.get("downloadUrl", "")) != f"modules/{m['id']}/module.html":
+                errs.append(f"{name}: {m['id']} downloadUrl must be the raw URL of modules/{m['id']}/module.html")
+        except ValueError:
+            errs.append(f"{name}: {m['id']} needs a downloadUrl (raw.githubusercontent.com/AI-Hydro/Modules/main/...)")
         for p in m.get("prerequisites", []):
             if p not in order:
                 errs.append(f"{name}: {m['id']} requires {p!r}, which is not in the course")
