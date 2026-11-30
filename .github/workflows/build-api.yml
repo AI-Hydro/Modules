@@ -1,9 +1,12 @@
 name: Build Modules API
 
-# Regenerates api/modules.json and api/courses.json with scripts/build_api.py (the same code a local
-# run uses). Triggered by anything that can change what the API says: module sources and manifests,
-# course definitions and the shared code that is inlined into modules. The daily run only refreshes
-# GitHub reaction counts.
+# ADR-010 trust anchor: nothing commits to main without review.
+#  - On every push to main that can change the API, `verify` checks that the committed api/*.json
+#    (including the per-file sha256 values) matches the files. PRs already have to commit the
+#    regenerated API (checks.yml runs build_api.py --check), so main never needs a bot commit.
+#  - Discussion reaction counts are cosmetic. `refresh-reactions` runs only on manual dispatch: it
+#    rebuilds the API, refreshes the counts and pushes a branch `bot/api-refresh-<run id>`; open a PR
+#    from it and merge it like any other change.
 on:
   push:
     branches: [main]
@@ -11,26 +14,35 @@ on:
       - 'modules/**'
       - 'courses/**'
       - 'shared/**'
-  schedule:
-    # Refresh reaction counts daily at 06:00 UTC
-    - cron: '0 6 * * *'
+      - 'api/**'
+      - 'scripts/build_api.py'
   workflow_dispatch:
 
-permissions:
-  contents: write
-  discussions: read
-
 jobs:
-  build:
+  verify:
+    if: github.event_name == 'push'
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0   # updatedAt comes from the last git commit touching each module
+      - name: Committed API matches the files (hashes included)
+        run: python3 scripts/build_api.py --check
 
+  refresh-reactions:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write      # pushes a bot/ branch only; main is protected by the repository ruleset
+      discussions: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - name: Build api/modules.json and api/courses.json
         run: python3 scripts/build_api.py
-
       - name: Scrape GitHub Discussion reactions
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -92,8 +104,7 @@ jobs:
           else:
               print("No reaction count changes")
           EOF
-
-      - name: Commit updated API
+      - name: Push a refresh branch (open a PR from it)
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
@@ -101,13 +112,9 @@ jobs:
           if git diff --staged --quiet; then
             echo "No changes to the API files"
           else
-            git commit -m "ci: rebuild api/modules.json and api/courses.json [skip ci]"
-            # a concurrent push to main must not leave a stale index: rebase onto it and retry (3 tries)
-            for attempt in 1 2 3; do
-              git pull --rebase origin main && git push && exit 0
-              echo "push attempt $attempt failed, retrying"
-              sleep $((attempt * 5))
-            done
-            echo "could not push the rebuilt API after 3 attempts" >&2
-            exit 1
+            branch="bot/api-refresh-${{ github.run_id }}"
+            git switch -c "$branch"
+            git commit -m "ci: refresh API reaction counts"
+            git push origin "$branch"
+            echo "Open a PR: https://github.com/${{ github.repository }}/compare/main...$branch"
           fi
