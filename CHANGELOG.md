@@ -2,6 +2,15 @@
 
 All notable changes to the learning modules. Versions are per module (`manifest.json` and the manifest embedded in `module.html` carry the same number).
 
+## 2026-11-30 — Contributor path tested end to end
+
+A new standalone lesson was written as an outside contributor would, by following CONTRIBUTING.md literally in a scratch copy (the test lesson is not in the repository). What that found, and what changed. No lesson content changed; module versions are unchanged.
+- **A standalone lesson could not pass the tests.** `tests/test_wave2_repo.py` required every module to appear on the flagship course page. It now requires the course's own members there; every module is still required in the README table.
+- **The API check failed on a correctly built new lesson.** `createdAt` fell back to a git date, which is empty before the first commit and differs between the contributor's commit, the merge commit and `main`. `createdAt` (YYYY-MM-DD) is now a required manifest field (`scripts/validate_manifests.py`; all 11 lessons already had it) and a test pins that the API copies it.
+- **`scripts/new_module.py`** (new, with `scripts/templates/module.html.tmpl`): writes the skeleton of a standalone lesson that has the structure the checks expect and prints the next commands in the order that works. Its `TODO(new_module)` placeholders fail `validate_manifests.py` until they are written. `tests/test_new_module.py` takes a skeleton through render, build, validation, the CSP check and the checkpoint shape in a scratch directory.
+- **CONTRIBUTING.md:** a "Start here" section (what to install, the scaffold, how to look at the page); the generated-files order corrected (render the cells before `build_modules.py`); the markup of an executable cell; what the citation gate is and that its tool is not in this repository; `createdAt`; what the usual failing checks mean.
+- **Failure messages** of the checks a new lesson usually trips now say what to do (CHANGELOG heading, theme-ratchet baseline, checkpoint shape, typed numeric answer). No check was loosened: unique ids, `downloadUrl`, per-file hashes, CSP and the 250,000-byte page cap are unchanged.
+
 ## 2026-11-30 — Author link corrected
 
 Owner request (2026-11-30): "fix the author link". No lesson content changed; module versions are unchanged.
