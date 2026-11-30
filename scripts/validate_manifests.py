@@ -4,7 +4,9 @@
 Checks (exit 1 on any failure):
   * modules/<id>/ has module.html, manifest.json and README.md;
   * manifest.json has the required fields with valid values (see CONTRIBUTING.md), moduleId equals the
-    directory name, version is semver, level is intro/intermediate/advanced, tags are a non-empty list;
+    directory name, version is semver, level is intro/intermediate/advanced, tags are a non-empty list,
+    createdAt is a YYYY-MM-DD date;
+  * no scaffold placeholder (scripts/new_module.py) is left in module.html, manifest.json or README.md;
   * the manifest embedded in module.html equals the one generated from manifest.json
     (scripts/build_modules.py embedded_manifest), so the two never disagree;
   * the module footer shows the manifest version;
@@ -25,7 +27,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from build_modules import embedded_manifest  # noqa: E402
 from repo_lib import ROOT, courses, raw_path, read_json  # noqa: E402
 
-REQUIRED = ["moduleId", "title", "description", "version", "license", "author", "topic", "level", "estimatedMinutes", "tags", "requires"]
+REQUIRED = ["moduleId", "title", "description", "version", "license", "author", "topic", "level", "estimatedMinutes", "tags", "requires",
+            "createdAt"]
+# what scripts/new_module.py writes wherever the author still has to write something
+PLACEHOLDER = "TODO(new_module)"
+DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 LEVELS = {"intro", "intermediate", "advanced"}
 SEMVER = re.compile(r"^\d+\.\d+\.\d+$")
 EMBEDDED = re.compile(r'<script type="application/vnd\.aihydro\.module\+json">\s*(.*?)\s*</script>', re.S)
@@ -44,9 +50,18 @@ def check_module(d: Path) -> list[str]:
         return [f"{d.name}: manifest.json is not valid JSON ({e})"]
     for k in REQUIRED:
         if k not in m or m[k] in ("", None, []):
-            errs.append(f"{d.name}: manifest.json missing or empty {k!r}")
+            hint = " (the date the lesson is first published, YYYY-MM-DD)" if k == "createdAt" else ""
+            errs.append(f"{d.name}: manifest.json missing or empty {k!r}{hint}")
     if errs:
         return errs
+    # The API copies createdAt from the manifest. A date taken from git instead would differ between the
+    # contributor's commit, the pull-request merge commit and main, and `build_api.py --check` would fail.
+    if not (isinstance(m["createdAt"], str) and DATE.match(m["createdAt"])):
+        errs.append(f"{d.name}: createdAt {m['createdAt']!r} must be a date written YYYY-MM-DD")
+    for f in ("module.html", "manifest.json", "README.md"):
+        n = (d / f).read_text(encoding="utf-8").count(PLACEHOLDER)
+        if n:
+            errs.append(f"{d.name}: {f} still has {n} scaffold placeholder(s); replace every {PLACEHOLDER!r} with the lesson's own text")
     if m["moduleId"] != d.name:
         errs.append(f"{d.name}: moduleId {m['moduleId']!r} must equal the directory name")
     if not SEMVER.match(m["version"]):

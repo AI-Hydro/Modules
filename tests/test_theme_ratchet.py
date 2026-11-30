@@ -44,7 +44,8 @@ def _baseline() -> dict:
 
 def test_every_module_has_a_baseline_and_none_is_over_it():
     base, now = _baseline()["max"], counts()
-    assert set(now) == set(base), f"modules without a baseline: {sorted(set(now) ^ set(base))}"
+    assert set(now) == set(base), (f"modules without a baseline (or a baseline without a module): {sorted(set(now) ^ set(base))}. "
+                                   "For a new lesson run `python tests/test_theme_ratchet.py --write` and commit tests/theme_hex_baseline.json.")
     over = {m: (now[m], base[m]) for m in now if now[m] > base[m]}
     assert not over, f"new hard-coded colours (count, allowed): {over}. Use a --hy-* token from shared/theme.css."
 

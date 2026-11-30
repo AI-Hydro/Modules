@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>{{TITLE}} — AI-Hydro Interactive Module</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@600;700&family=Poppins:wght@400;500;600;700&family=Nunito:wght@400;600;700&family=JetBrains+Mono&display=swap" rel="stylesheet">
+<!-- Generated from manifest.json by scripts/build_modules.py. Do not edit between the markers. -->
+<!--@@BEGIN manifest:module@@--><!--@@END manifest:module@@-->
+<style>
+/* Shared code is inlined between the markers by scripts/build_modules.py. Do not edit between them. */
+/*@@BEGIN css:shared/theme.css@@*//*@@END css:shared/theme.css@@*/
+/*@@BEGIN css:shared/a11y.css@@*//*@@END css:shared/a11y.css@@*/
+/*@@BEGIN css:shared/quiz.css@@*//*@@END css:shared/quiz.css@@*/
+/* Page styles: colours come from the --hy-* tokens of shared/theme.css, never a hard-coded colour. */
+*, *::before, *::after { box-sizing:border-box; }
+body { font-family:'Nunito',system-ui,sans-serif; font-size:16px; line-height:1.65; color:var(--hy-fg); background:var(--hy-bg); margin:0; }
+main { max-width:860px; margin:0 auto; padding:32px 24px 80px; }
+h1 { font-family:'Quicksand',sans-serif; font-weight:700; color:var(--hy-heading); line-height:1.1; }
+h2 { font-family:'Poppins',sans-serif; font-weight:600; color:var(--hy-heading); font-size:22px; }
+a { color:var(--hy-link); }
+code { font-family:'JetBrains Mono',monospace; font-size:0.88em; background:var(--hy-accent-soft); color:var(--hy-accent); padding:2px 6px; border-radius:5px; }
+.card { background:var(--hy-surface); border:1px solid var(--hy-border); border-radius:16px; padding:20px 24px; margin:18px 0; box-shadow:var(--hy-shadow); }
+.note { border-left:4px solid var(--hy-warn); padding:8px 14px; }
+.brand-row { display:flex; align-items:center; gap:10px; font-family:'Poppins',sans-serif; }
+.brand-logo { width:36px; height:36px; }
+.aihydro-cell { border:1px solid var(--hy-border); border-radius:12px; margin:14px 0; overflow:hidden; }
+.aihydro-cell-header { display:flex; align-items:center; gap:10px; padding:8px 12px; border-bottom:1px solid var(--hy-border); font-size:13px; }
+.aihydro-cell-desc { flex:1; }
+.aihydro-source { font-family:'JetBrains Mono',monospace; font-size:13px; margin:0; padding:12px; overflow:auto; }
+.aihydro-output { padding:0 12px 12px; }
+.aihydro-output pre { font-family:'JetBrains Mono',monospace; font-size:13px; overflow:auto; }
+footer { margin-top:28px; font-size:14px; }
+</style>
+</head>
+<body>
+<main>
+
+<div class="brand-row">
+  <svg class="brand-logo" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-label="AI-Hydro logo">
+    <defs><linearGradient id="aihydroG" x1="50" y1="10" x2="50" y2="90" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#00A3FF"></stop><stop offset="100%" stop-color="#00DDFF"></stop></linearGradient></defs>
+    <path d="M50 10 C50 10 25 35 25 55 C25 70 35 85 50 85 C65 85 75 70 75 55 C75 35 50 10 50 10 Z" fill="url(#aihydroG)"></path>
+  </svg>
+  <span>AI-Hydro · Interactive Module</span>
+</div>
+
+<h1>{{TITLE}}</h1>
+<!-- Data label: real data come from scripts/extract_camels.py with data/PROVENANCE.json; anything else says SYNTHETIC. -->
+<p class="note"><strong>SYNTHETIC</strong> values: the numbers in this lesson are illustrative, not observations of a real basin.</p>
+
+<div class="card">
+  <h2>1. {{PLACEHOLDER}} First section</h2>
+  <p>{{PLACEHOLDER}} Explain the idea in two or three sentences. Every number you state must come from a cell on this page or from a cited source.</p>
+
+  <!-- An executable cell. Keep this structure: the id is unique on the page, the source is the <pre class="aihydro-source">,
+       and the output div directly wraps a static:<cell-id> marker pair (scripts/render_static_outputs.py fills it). -->
+  <div class="aihydro-cell" data-aihydro-cell-id="example" data-language="python">
+    <div class="aihydro-cell-header">
+      <span class="aihydro-cell-lang">Python</span>
+      <span class="aihydro-cell-desc">{{PLACEHOLDER}} What the cell does (computes only; no files, no network)</span>
+      <button class="run-btn aihydro-run" type="button">Run ▶</button>
+    </div>
+    <pre class="aihydro-source">A = 2.0   # first value (SYNTHETIC)
+B = 3.5   # second value (SYNTHETIC)
+
+total = A + B
+print(f"A + B = {total:.2f}")</pre>
+    <div class="aihydro-output" aria-live="polite"><!--@@BEGIN static:example@@--><!--@@END static:example@@--></div>
+  </div>
+</div>
+
+<div class="card">
+  <h2>2. Checkpoint</h2>
+  <p>Answer every item to complete the lesson. Wrong answers can be changed and checked again.</p>
+  <div id="checkpoint"></div>
+</div>
+
+<div class="card">
+  <h2>Sources &amp; Further Reading</h2>
+  <ol>
+    <li>{{PLACEHOLDER}} Author (Year). Title. Venue. Each DOI you cite needs a PASS row in CITATIONS.verified.md.</li>
+  </ol>
+</div>
+
+<footer>
+  {{AUTHOR_NAME}}{{AFFILIATION_SUFFIX}} · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC-BY-4.0</a> ·
+  Module <code>{{ID}}</code> · v0.1.0 · Made with <a href="https://github.com/AI-Hydro/AI-Hydro" target="_blank" rel="noopener">AI-Hydro</a>
+</footer>
+
+</main>
+<script>
+/*@@BEGIN js:shared/ready.js@@*//*@@END js:shared/ready.js@@*/
+/*@@BEGIN js:shared/a11y.js@@*//*@@END js:shared/a11y.js@@*/
+/*@@BEGIN js:shared/quiz.js@@*//*@@END js:shared/quiz.js@@*/
+</script>
+<script>
+(function () {
+  'use strict';
+  /* The checkpoint: at least 4 items, at least 3 of type 'choice', at least 1 'numeric' whose answer is a
+     function of the lesson (here it reads the constants the learner sees in the cell). */
+  function constant(name) { return HydroQuiz.sourceConstant('example', name); }
+  HydroQuiz.mount(document.getElementById('checkpoint'), {
+    quizId: '{{ID}}-checkpoint', moduleId: '{{ID}}',
+    items: [
+      { id: 'q1', type: 'choice', prompt: '{{PLACEHOLDER}} First question?',
+        options: ['Option A', 'Option B', 'Option C'], correct: 0,
+        feedback: [null, 'Why B is wrong, without naming the right answer.', 'Why C is wrong.'], explain: 'Shown when the answer is correct.' },
+      { id: 'q2', type: 'choice', prompt: '{{PLACEHOLDER}} Second question?',
+        options: ['Option A', 'Option B', 'Option C'], correct: 1,
+        feedback: ['Why A is wrong.', null, 'Why C is wrong.'], explain: 'Shown when the answer is correct.' },
+      { id: 'q3', type: 'choice', prompt: '{{PLACEHOLDER}} Third question?',
+        options: ['Option A', 'Option B', 'Option C'], correct: 2,
+        feedback: ['Why A is wrong.', 'Why B is wrong.', null], explain: 'Shown when the answer is correct.' },
+      { id: 'q4', type: 'numeric', prompt: '{{PLACEHOLDER}} With the values in the cell, what is A + B? Give 2 decimals.',
+        answer: function () { return constant('A') + constant('B'); }, tol: { abs: 0.01 },
+        hint: 'Add the two values in the cell.',
+        explain: function (a) { return 'A + B = ' + a.toFixed(2) + '.'; } }
+    ]
+  });
+})();
+</script>
+<script>
+/* Outside AI-Hydro there is no kernel: say so on the Run buttons (the pre-rendered output stays visible). */
+(function () {
+  var inPreview = (window.AIHYDRO_HTML_PREVIEW_STANDALONE === true) || (typeof window.aihydro !== 'undefined') ||
+                  (typeof window.acquireVsCodeApi === 'function');
+  if (inPreview) return;
+  document.querySelectorAll('.aihydro-run').forEach(function (btn) { btn.disabled = true; btn.textContent = 'Open in AI-Hydro to run'; });
+})();
+</script>
+</body>
+</html>

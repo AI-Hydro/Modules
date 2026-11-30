@@ -51,3 +51,9 @@ Implemented the pre-AGU contribution fixes of `docs/vision-2040/findings/skills-
 Verification: the commands of CONTRIBUTING.md "Checks" plus `gen_contributors.py --check`; real counts in the hand-off report.
 Not done: the Skills-repo and extension-side authoring-skill fixes of the same scout report; a branch-protection setting for `main`; a DOI for CITATION.cff.
 
+## 2026-11-30 — Author link, and the contributor path tested as an outside contributor
+
+Owner request: fix the author link; test and improve the contribution path. Course `intro-to-hydrology` 0.4.3 points to `galib9690` (regression test in `tests/test_repo.py`).
+A standalone "Rational Method peak discharge" lesson was written twice in a scratch clone by following CONTRIBUTING.md literally (once by hand, once from the new scaffold) and removed; findings and fixes are in CHANGELOG.md ("Contributor path tested end to end") and DECISIONS.md.
+Verification: the commands of CONTRIBUTING.md "Checks" on this branch, and on the scratch clone with the test lesson committed; real counts in the hand-off report.
+Not done: the page was not opened in a browser or in Studio (the node smoke and standalone tests ran on it); the citation-gate tool is still not in this repository (documented, owner decision); `build_api.py` keeps its now-unused git fallback for `createdAt`.
