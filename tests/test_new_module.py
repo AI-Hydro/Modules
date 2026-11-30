@@ -92,6 +92,7 @@ def test_the_skeleton_passes_the_checks_once_the_placeholders_are_written(scratc
 
 @pytest.mark.parametrize("args,needle", [
     (("Bad_Id", "T", "A B, C"), "lowercase"),
+    (("ok-id\n", "T", "A B, C"), "lowercase"),
     (("ok-id", "T", "Only Name"), "Your Name, Your Institution"),
     (("ok-id", " ", "A B, C"), "--title"),
 ])

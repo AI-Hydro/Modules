@@ -35,7 +35,7 @@ LEVELS = ("intro", "intermediate", "advanced")
 def scaffold(root: Path, module_id: str, title: str, author: str, topic: str = "streamflow", level: str = "intro",
              minutes: int = 15, today: str | None = None) -> Path:
     """Write the three files under root/modules/<module_id>/ and return that directory. Raises ValueError."""
-    if not MODULE_ID.match(module_id):
+    if not isinstance(module_id, str) or not MODULE_ID.fullmatch(module_id):
         raise ValueError(f"module id {module_id!r} must be lowercase letters, digits and single hyphens (for example 'unit-hydrograph')")
     d = root / "modules" / module_id
     if d.exists():
@@ -75,7 +75,10 @@ def scaffold(root: Path, module_id: str, title: str, author: str, topic: str = "
         page = page.replace(key, value)
     readme = (f"# {title.strip()}\n\n{PLACEHOLDER} what the lesson teaches, in a paragraph.\n\n"
               f"## Learning objectives\n- {PLACEHOLDER} first objective\n\n## Prerequisites\n{PLACEHOLDER} none, or the lessons to take first.\n")
-    d.mkdir(parents=True)
+    try:
+        d.mkdir(parents=True)
+    except FileExistsError:
+        raise ValueError(f"modules/{module_id}/ already exists; module ids are unique") from None
     (d / "module.html").write_text(page, encoding="utf-8")
     (d / "manifest.json").write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     (d / "README.md").write_text(readme, encoding="utf-8")
