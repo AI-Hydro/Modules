@@ -1,6 +1,7 @@
 """Small helpers shared by the repository scripts (API build, docs generation, validation)."""
 from __future__ import annotations
 
+import hashlib
 import json
 import subprocess
 from pathlib import Path
@@ -40,3 +41,28 @@ def git_date(path: str, first: bool = False) -> str | None:
     if not lines:
         return None
     return lines[-1] if first else lines[0]
+
+
+def sha256_file(path: Path) -> str:
+    """sha256 (hex) of the file's exact bytes, which are what raw.githubusercontent.com serves."""
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def hashed_files(rels: list[str]) -> dict:
+    """The trust-anchor block of an API entry for the repo-relative `rels` (posix paths).
+
+    {"files": [{"path", "sha256"}, ...] sorted by path, "content_sha256": ...} where content_sha256 is the
+    sha256 of the text "<sha256>  <path>\\n" for each file in that order (`sha256sum` format, so it can be
+    reproduced with `sha256sum <files> | sha256sum` run from the repo root).
+    """
+    files = [{"path": r, "sha256": sha256_file(ROOT / r)} for r in sorted(set(rels))]
+    listing = "".join(f"{f['sha256']}  {f['path']}\n" for f in files)
+    return {"files": files, "content_sha256": hashlib.sha256(listing.encode("utf-8")).hexdigest()}
+
+
+def raw_path(url: str) -> str:
+    """Repo-relative path of a raw.githubusercontent.com URL under RAW; ValueError for anything else."""
+    prefix = RAW + "/"
+    if not url.startswith(prefix) or len(url) == len(prefix):
+        raise ValueError(f"not a {prefix} URL: {url}")
+    return url[len(prefix):]

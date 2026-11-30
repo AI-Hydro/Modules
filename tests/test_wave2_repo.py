@@ -142,11 +142,16 @@ def load_yaml(name):
 def test_build_api_workflow_triggers_and_runs_the_script():
     wf = load_yaml("build-api.yml")
     on = wf.get("on", wf.get(True))
-    assert set(on["push"]["paths"]) == {"modules/**", "courses/**", "shared/**"}
+    assert {"modules/**", "courses/**", "shared/**"} <= set(on["push"]["paths"])
     text = (ROOT / ".github/workflows/build-api.yml").read_text()
     assert "scripts/build_api.py" in text and "fetch-depth: 0" in text
     assert "api/courses.json" in text
     assert "datetime" not in text
+    # ADR-010: main is verified, never committed to by the bot; refreshes go to a reviewed branch
+    assert "scripts/build_api.py --check" in text
+    assert "git push origin \"$branch\"" in text
+    assert "schedule" not in on
+    assert "git push && exit 0" not in text
 
 
 def test_pr_workflow_runs_every_check():

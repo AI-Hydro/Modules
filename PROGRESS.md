@@ -39,3 +39,9 @@ Not done: rendering the three new lessons inside the installed AI-Hydro build; o
 Branch `feat/light-theme-fasttrack`. Shared `theme.css`/`theme.js`; reading-a-hydrograph 0.5.0 and watershed-runoff 0.5.0 on the tokens; evapotranspiration-budyko 0.1.1 axis contrast fix; course 0.4.2; catalog regenerated. Tests: T1 (tokens), T2 (ratchet), T3 (HydroTheme) added; the existing suites pass (see the PR for the commands and counts).
 Not done: the other eight lessons; the extension side that sets `data-aihydro-theme` (separate PR); a check in the installed AI-Hydro build (owner's T5); a light stage for the Fish River scene.
 
+## 2026-11-30 — Trust anchor (ADR-010 Amendment 1, step 1)
+
+Added per-file sha256 and `content_sha256` to the generated API, the risky-call lint, CODEOWNERS and the CONTRIBUTING security-review section (see CHANGELOG.md).
+Verification: `/opt/miniconda3/bin/python -s -E -m pytest tests`, `node --test tests/js/*.test.js` and the scripts of the PR workflow.
+Not done: the ruleset's required-review rule (owner setting; blocked by the `build-api.yml` push to `main`), and Studio-side verification of the hashes (step 2, extension repository).
+

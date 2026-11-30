@@ -14,6 +14,7 @@ An array, one entry per `modules/<id>/manifest.json`, sorted by module id. Every
 | `updatedAt` | **author date of the last git commit that touched `modules/<id>/`** (not the build date; without history it keeps the previous value) |
 | `downloadCount`, `githubReactions`, `discussionUrl` | kept from the previous file; reactions are refreshed from GitHub Discussions by the workflow |
 | `certification` | see below |
+| `files`, `content_sha256` | the trust anchor, see below |
 
 ### `certification`
 
@@ -31,6 +32,22 @@ An array, one entry per `modules/<id>/manifest.json`, sorted by module id. Every
 
 The old `certified` / `certified_at` fields are gone: a "certified" badge implied a scientific validity the check never established.
 
+### `files` and `content_sha256` (trust anchor)
+
+```json
+"files": [{"path": "modules/dem-to-twi/module.html", "sha256": "<64 hex>"}],
+"content_sha256": "<64 hex>"
+```
+
+- `files` lists every file Studio downloads and runs for the module, sorted by `path`. Today that is one file: `module.html` (shared code, data and static outputs are inlined into it by `build_modules.py`; `installModule` fetches only `downloadUrl`). `path` is relative to the repository root, so the file is served at `https://raw.githubusercontent.com/AI-Hydro/Modules/main/<path>`.
+- `sha256` is the SHA-256 of the file's exact bytes (the repository bytes; raw.githubusercontent.com does not transform them).
+- `content_sha256` is the SHA-256 of the text made of one line `"<sha256>  <path>\n"` per file, in `files` order (the `sha256sum` format). From the repository root: `sha256sum <the paths> | sha256sum`.
+- A client that verifies the download compares the bytes it received with `sha256`; a change of `content_sha256` between two reads of the index means the module's content changed.
+- This index is itself a file on `main` (and GitHub Pages), so the hashes protect against a changed file with an unchanged index, not against a compromised `main`. Review of what is merged (CONTRIBUTING "Security review") is the control for that.
+- Nothing regenerates the hashes on `main` automatically: every PR must commit the regenerated API (`build_api.py --check` in `checks.yml`), and the `Build Modules API` workflow only verifies `main` after a push. The hashes therefore attest that the index and the files agree; the required review on `main` (repository ruleset) is the real control.
+
 ## `courses.json`
 
 An array, one entry per `courses/<dir>/course.json`. Fields: `courseId`, `title`, `abstract`, `version`, `license`, `estimatedHours`, `topic`, `tags`, `trustLevel`, `citation`, `citationUrl`, `isFeatured` and the author fields come from `course.json`; `contributors` is its `authors`; `modules` lists `{moduleId, title, estimatedMinutes, prerequisites?}` in course order; `level` is the common level of the course's modules (`mixed` if they differ); `manifestUrl` and `githubUrl` are derived from the course directory; `updatedAt` is the last git commit touching the course directory.
+
+Every course entry also has `files` and `content_sha256` in the same shape: `course.json` (the `manifestUrl`) plus the `module.html` of each member module (the files `installCourse` fetches).
