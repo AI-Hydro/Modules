@@ -132,6 +132,57 @@
     "isFeatured": true,
     "manifestUrl": "https://raw.githubusercontent.com/AI-Hydro/Modules/main/courses/intro-to-hydrology/course.json",
     "githubUrl": "https://github.com/AI-Hydro/Modules/tree/main/courses/intro-to-hydrology",
+    "files": [
+      {
+        "path": "courses/intro-to-hydrology/course.json",
+        "sha256": "1aea2b433cf037c151546e252451448000485713788bc9b2ca81df9bc3ba699e"
+      },
+      {
+        "path": "modules/baseflow-separation/module.html",
+        "sha256": "e703349a2d579a12052ac820e865df2cbe2e8c44b10b11cbe6e782d1adf408a0"
+      },
+      {
+        "path": "modules/capstone-basin-story/module.html",
+        "sha256": "09e159bf1118efb9d11b480529d811e433fa33378ecdd7ef79faf3ed7c1627eb"
+      },
+      {
+        "path": "modules/course-certificate/module.html",
+        "sha256": "76e846f47823ce82d4fb456c91faa18b950eded38f3c59cde32beb2e2772d375"
+      },
+      {
+        "path": "modules/dem-to-twi/module.html",
+        "sha256": "8c01bf4c4f67057422ff192074049b92070bce402bf1c60c155eb8fae9fa2544"
+      },
+      {
+        "path": "modules/evapotranspiration-budyko/module.html",
+        "sha256": "202b78b1a4e3ad7c773943659f5b486102279d5bf26c508dc25d12882dace274"
+      },
+      {
+        "path": "modules/precipitation-point-to-basin/module.html",
+        "sha256": "c3a6ae247ec0e0be7ff9455052c7c6571139f22980d631ef91dfd1ad47c78638"
+      },
+      {
+        "path": "modules/reading-a-hydrograph/module.html",
+        "sha256": "46a8eb909f0a4b6bd5ca064f62a0a8f773920935cc74c6d12590564dfb1e5159"
+      },
+      {
+        "path": "modules/real-streamflow-data/module.html",
+        "sha256": "f45b28a9ccbf5d9681a66201b00e116905e742a53d4d873ec6d922ffc7dfc5ad"
+      },
+      {
+        "path": "modules/runoff-generation/module.html",
+        "sha256": "e234bc866545daa37aba39439afd1dc4a7f86a05df6b9c119b867047df8890ad"
+      },
+      {
+        "path": "modules/water-cycle-in-motion/module.html",
+        "sha256": "9040e72d333dfc2bc58ecc77bc3f176b4ee6c9a8c66033cb5027d96b0b207589"
+      },
+      {
+        "path": "modules/watershed-runoff/module.html",
+        "sha256": "7aa0db1fce57748df698be6e5383cd0e1b7c19d8fbad28e28bf69f713b198a3a"
+      }
+    ],
+    "content_sha256": "8dda0cb91e8b594daee23dc997f2a12056c0c96d83804b2dafe315599dc89698",
     "updatedAt": "2026-11-24"
   }
 ]

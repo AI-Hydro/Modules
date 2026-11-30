@@ -50,7 +50,14 @@
       ],
       "checks_failed": [],
       "scientific_review": null
-    }
+    },
+    "files": [
+      {
+        "path": "modules/baseflow-separation/module.html",
+        "sha256": "e703349a2d579a12052ac820e865df2cbe2e8c44b10b11cbe6e782d1adf408a0"
+      }
+    ],
+    "content_sha256": "52235308aed2f440e955d5cf47c04fe8bb22415386fd9fe2996c97ce25d5a5a5"
   },
   {
     "moduleId": "capstone-basin-story",
@@ -106,7 +113,14 @@
       ],
       "checks_failed": [],
       "scientific_review": null
-    }
+    },
+    "files": [
+      {
+        "path": "modules/capstone-basin-story/module.html",
+        "sha256": "09e159bf1118efb9d11b480529d811e433fa33378ecdd7ef79faf3ed7c1627eb"
+      }
+    ],
+    "content_sha256": "aa4abc076aed85bdd89ebd155863894f4a6a8b97ab7b9cec373ca459a4fc52a8"
   },
   {
     "moduleId": "course-certificate",
@@ -150,7 +164,14 @@
       ],
       "checks_failed": [],
       "scientific_review": null
-    }
+    },
+    "files": [
+      {
+        "path": "modules/course-certificate/module.html",
+        "sha256": "76e846f47823ce82d4fb456c91faa18b950eded38f3c59cde32beb2e2772d375"
+      }
+    ],
+    "content_sha256": "7da48be608c07428ee0f60e0a381e742a2496af4d026f39447afe68a9f8c6d45"
   },
   {
     "moduleId": "dem-to-twi",
@@ -204,7 +225,14 @@
       ],
       "checks_failed": [],
       "scientific_review": null
-    }
+    },
+    "files": [
+      {
+        "path": "modules/dem-to-twi/module.html",
+        "sha256": "8c01bf4c4f67057422ff192074049b92070bce402bf1c60c155eb8fae9fa2544"
+      }
+    ],
+    "content_sha256": "bd65db8c9bad1db64f98ce03331c0a963fd5d0c08547c9314177cf980259fd6b"
   },
   {
     "moduleId": "evapotranspiration-budyko",
@@ -258,7 +286,14 @@
       ],
       "checks_failed": [],
       "scientific_review": null
-    }
+    },
+    "files": [
+      {
+        "path": "modules/evapotranspiration-budyko/module.html",
+        "sha256": "202b78b1a4e3ad7c773943659f5b486102279d5bf26c508dc25d12882dace274"
+      }
+    ],
+    "content_sha256": "0b734b5ea4d4f6f702d9308713412b1b67b429ae174b2fbbb988f5492b35dd53"
   },
   {
     "moduleId": "precipitation-point-to-basin",
@@ -312,7 +347,14 @@
       ],
       "checks_failed": [],
       "scientific_review": null
-    }
+    },
+    "files": [
+      {
+        "path": "modules/precipitation-point-to-basin/module.html",
+        "sha256": "c3a6ae247ec0e0be7ff9455052c7c6571139f22980d631ef91dfd1ad47c78638"
+      }
+    ],
+    "content_sha256": "cf8021a1d0481b74dd96571a01c25944c1ead624814bfae67debff541d762c7b"
   },
   {
     "moduleId": "reading-a-hydrograph",
@@ -365,7 +407,14 @@
       ],
       "checks_failed": [],
       "scientific_review": null
-    }
+    },
+    "files": [
+      {
+        "path": "modules/reading-a-hydrograph/module.html",
+        "sha256": "46a8eb909f0a4b6bd5ca064f62a0a8f773920935cc74c6d12590564dfb1e5159"
+      }
+    ],
+    "content_sha256": "3617de32dfe273856d1796f71ed0c4b920e98cd40160a72e0e059003c6b6f298"
   },
   {
     "moduleId": "real-streamflow-data",
@@ -422,7 +471,14 @@
       ],
       "checks_failed": [],
       "scientific_review": null
-    }
+    },
+    "files": [
+      {
+        "path": "modules/real-streamflow-data/module.html",
+        "sha256": "f45b28a9ccbf5d9681a66201b00e116905e742a53d4d873ec6d922ffc7dfc5ad"
+      }
+    ],
+    "content_sha256": "93061aeecc35dc80ca4a4399ec58ef0b56fb5ae52f5ad14f3e50171cf1dc5355"
   },
   {
     "moduleId": "runoff-generation",
@@ -474,7 +530,14 @@
       ],
       "checks_failed": [],
       "scientific_review": null
-    }
+    },
+    "files": [
+      {
+        "path": "modules/runoff-generation/module.html",
+        "sha256": "e234bc866545daa37aba39439afd1dc4a7f86a05df6b9c119b867047df8890ad"
+      }
+    ],
+    "content_sha256": "ff9db17123c01431c6087d6cc2964997f3a841784309f4ee70f1d8cb8f5da421"
   },
   {
     "moduleId": "water-cycle-in-motion",
@@ -528,7 +591,14 @@
       ],
       "checks_failed": [],
       "scientific_review": null
-    }
+    },
+    "files": [
+      {
+        "path": "modules/water-cycle-in-motion/module.html",
+        "sha256": "9040e72d333dfc2bc58ecc77bc3f176b4ee6c9a8c66033cb5027d96b0b207589"
+      }
+    ],
+    "content_sha256": "84df2d91c3c4352fdc2cfa3ff8cb39eac8565fece11af8da18e8d2f5cf1dc272"
   },
   {
     "moduleId": "watershed-runoff",
@@ -582,6 +652,13 @@
       ],
       "checks_failed": [],
       "scientific_review": null
-    }
+    },
+    "files": [
+      {
+        "path": "modules/watershed-runoff/module.html",
+        "sha256": "7aa0db1fce57748df698be6e5383cd0e1b7c19d8fbad28e28bf69f713b198a3a"
+      }
+    ],
+    "content_sha256": "b89d1ac627a0480764a0d47c2057784147636a7c4471fe522f8191ca13fac771"
   }
 ]

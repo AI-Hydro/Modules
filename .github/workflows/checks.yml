@@ -42,7 +42,7 @@ jobs:
       - name: CSP and external-host check (only the Google Fonts hosts are allowed)
         run: python scripts/check_csp.py
 
-      - name: API files are current
+      - name: API files are current (includes the per-file sha256 of every module and course)
         run: python scripts/build_api.py --check
 
       - name: Python tests
@@ -50,3 +50,7 @@ jobs:
 
       - name: Node tests
         run: node --test tests/js/*.test.js
+
+      - name: Risky-call lint of lesson cells (warnings for the reviewer, not a sandbox)
+        continue-on-error: true
+        run: python scripts/lint_cell_risk.py

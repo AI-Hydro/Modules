@@ -130,7 +130,8 @@ python scripts/render_static_outputs.py --check  # a cell's pre-rendered output 
 python scripts/gen_docs.py --check               # README table and course page match the manifests
 python scripts/validate_manifests.py             # manifests valid; embedded block agrees; course graph valid
 python scripts/check_csp.py                      # no external hosts except Google Fonts, no eval/fetch/WebSocket
-python scripts/build_api.py --check              # api/*.json are current
+python scripts/build_api.py --check              # api/*.json are current (including the per-file sha256)
+python scripts/lint_cell_risk.py                 # reviewer aid: risky calls in cell code (warnings; not a sandbox)
 python -m pytest tests -q                        # use /opt/miniconda3/bin/python -s -E locally in the AI-Hydro workspace
 node --test tests/js/*.test.js
 ```
@@ -140,3 +141,18 @@ Regenerate instead of editing by hand: `build_modules.py`, `render_static_output
 ## PR review
 
 Automated: the checks above. Human review checks branding compliance, accuracy of the hydrology, and originality. The API's `certification.metadata_complete` only says the manifest is complete; `certification.scientific_review` stays `null` until a reviewer records a review.
+
+## Security review
+
+A module is Python that AI-Hydro Studio runs **on the learner's computer, with the learner's permissions**. Merging a pull request here is therefore the safety control for that code; there is no sandbox behind it. `.github/CODEOWNERS` names the owner who must review every change.
+
+Reviewers, in addition to branding, hydrology and originality:
+
+1. **Read what each Python cell does**, not only what the prose says it does. Run `python scripts/lint_cell_risk.py` (the PR check runs it too and shows warnings). It flags `subprocess`, `os.system`, `socket`, `requests`/`urllib`/`http.client`, `shutil.rmtree`, `eval`/`exec`, environment reads, and writes to absolute, `~` or `..` paths. It is a pointer for human reading: it misses obfuscated code and flags harmless code, so a clean run is not approval.
+2. **No network, no subprocess, no file writes outside the working directory** unless the lesson has a stated teaching reason, written in the PR description and in the cell's own description line. Today the one flagged cell is the optional NWIS request in `real-streamflow-data`, which says it needs the internet. A cell may read its own bundled `data/` and compute.
+3. **Check the diff of `module.html`, not the sources alone.** Studio downloads the built `module.html`, so review that file (the `build_modules.py --check` gate keeps it equal to the sources).
+4. **Regenerate the API in the same PR** (`python scripts/build_api.py`). The index carries a sha256 of every file Studio downloads for each module and course (see `api/README.md`); the PR check fails if they do not match the files.
+
+What Studio does with this: it verifies the published sha256 of what it downloads before running it (ADR-010), and asks the learner again when a module's content changes. A merged change therefore reaches learners only after they accept it.
+
+**`trustLevel` is a publisher label, not a scientific review.** A course marked `official` was published by the AI-Hydro maintainers; it does not mean the hydrology was independently reviewed. Studio shows such content as "Draft — AI-assisted review only" unless `certification.scientific_review` records a human review.

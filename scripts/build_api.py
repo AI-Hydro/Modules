@@ -12,6 +12,10 @@ produces. Nothing here uses today's date:
                             positive estimatedMinutes (checks_passed / checks_failed list them). It
                             says NOTHING about whether the hydrology is right.
         scientific_review   null until a human reviewer records one. Never set by this script.
+  * files / content_sha256  the trust anchor: sha256 of every file Studio downloads for the entry
+                (module: module.html; course: course.json plus each member's module.html), taken from
+                the repo bytes that raw.githubusercontent.com serves, and one digest over that list.
+                See api/README.md.
 
 api/courses.json is generated from courses/<dir>/course.json (and the module manifests for level);
 it is never edited by hand.
@@ -27,7 +31,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from repo_lib import RAW, ROOT, TREE, courses, git_date, manifests, read_json  # noqa: E402
+from repo_lib import RAW, ROOT, TREE, courses, git_date, hashed_files, manifests, raw_path, read_json  # noqa: E402
 
 API = ROOT / "api"
 
@@ -65,6 +69,9 @@ def build_modules(existing: dict[str, dict]) -> list[dict]:
         data.setdefault("discussionUrl", prev.get("discussionUrl", ""))
         data.setdefault("isFeatured", False)
         data["certification"] = certify(data)
+        # Trust anchor (ADR-010): installModule fetches only downloadUrl, and everything else the lesson
+        # needs (shared code, data, static outputs) is inlined in that one HTML file.
+        data.update(hashed_files([raw_path(data["downloadUrl"])]))
         items.append(data)
     return items
 
@@ -103,6 +110,11 @@ def build_courses(existing: dict[str, dict]) -> list[dict]:
             "manifestUrl": f"{RAW}/{rel}/course.json",
             "githubUrl": f"{TREE}/{rel}",
         }
+        # installCourse fetches course.json (manifestUrl) and each member's downloadUrl.
+        member_urls = []
+        for m in c["modules"]:
+            member_urls.append(m.get("downloadUrl") or f"{RAW}/modules/{m['id']}/module.html")
+        item.update(hashed_files([raw_path(item["manifestUrl"])] + [raw_path(u) for u in member_urls]))
         prev = existing.get(c["courseId"], {})
         item["updatedAt"] = git_date(rel) or prev.get("updatedAt", "")
         out.append(item)
