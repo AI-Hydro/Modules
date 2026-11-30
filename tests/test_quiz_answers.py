@@ -41,7 +41,7 @@ def test_each_checkpoint_keeps_its_three_content_questions_and_adds_computed_one
         assert len(items) >= 4, mod
         assert sum(1 for i in items if i["type"] == "choice") >= 3, mod
         numeric = [i for i in items if i["type"] == "numeric"]
-        assert numeric or any(i["id"] in ("q5",) for i in items), mod
+        assert numeric, mod        # at least one numeric item (every current lesson has one)
         for i in numeric:
             assert isinstance(i["expected"], (int, float)) and math.isfinite(i["expected"])
         for i in items:

@@ -2,7 +2,7 @@
 
 ## Quick checklist
 
-A lesson can stand alone or belong to a course. **Course membership is not required**: a standalone lesson has no `courseId` or `courseOrder`, and no `course.json` lists it. Everything below is checked by CI (`.github/workflows/checks.yml`); the check that enforces each item is named in brackets.
+A lesson can stand alone or belong to a course. **Course membership is not required**: a standalone lesson has no `courseId` or `courseOrder`, and no `course.json` lists it. Items with a bracket are enforced by CI (`.github/workflows/checks.yml`) through the named check; items marked **human review** are not machine-checked and are what the reviewer reads for.
 
 Files
 - [ ] `modules/<your-id>/module.html`: the self-contained lesson, under 250,000 bytes [`test_wave2_repo`]. The directory name is the `moduleId` (lowercase, hyphens)
@@ -10,17 +10,17 @@ Files
 - [ ] `modules/<your-id>/README.md`: description, learning objectives, prerequisites (its presence is checked) [`validate_manifests.py`]
 - [ ] `modules/<your-id>/thumbnail.png`: 640x360 screenshot (optional but recommended)
 - [ ] `modules/<your-id>/data/` and `static/` if the lesson bundles data or pre-rendered outputs (see below)
-- [ ] An entry in `CHANGELOG.md`, with a heading of the form `### <your-id> new → 0.1.0` (the arrow and the manifest version are matched) [`test_repo`]
-- [ ] A baseline entry for the theme ratchet: run `python tests/test_theme_ratchet.py --write` once the page is final; it records your count of hard-coded colours in `tests/theme_hex_baseline.json`, and the count may only go down afterwards [`test_theme_ratchet`]
-- [ ] Every DOI the lesson cites passes the cite-verify gate and has a `| <doi> | PASS |` row in `CITATIONS.verified.md` [`test_repo`]
+- [ ] An entry in `CHANGELOG.md`, with a heading of the form `### <your-id> … → <version>` (for example `### <your-id> new → 0.1.0`; the id, an arrow and the manifest version are matched) [`tests/test_repo.py::test_changelog_records_each_version`]
+- [ ] A baseline entry for the theme ratchet: run `python tests/test_theme_ratchet.py --write` once the page is final; it records your count of hard-coded colours in `tests/theme_hex_baseline.json`, and the count may only go down afterwards [`tests/test_theme_ratchet.py::test_every_module_has_a_baseline_and_none_is_over_it`]
+- [ ] Every DOI the lesson cites passes the cite-verify gate and has a `| <doi> | PASS |` row in `CITATIONS.verified.md` [`tests/test_repo.py::test_every_doi_in_the_modules_passed_the_gate`]
 
 Lesson
 - [ ] Renders in a plain browser with no AI-Hydro bridge (standalone rule below); every executable cell has a pre-rendered output, with alt text for each figure [`test_wave2_repo`]
 - [ ] Opens without CSP errors: `python scripts/check_csp.py` is clean (no external scripts; Google Fonts is the only external host, at most two font links)
-- [ ] Interactive elements work from the keyboard; no inline `onclick`/`oninput`/`onchange`/`onkeydown`, no `contenteditable`, no `postMessage` to `'*'`, nothing "locked" [`test_wave2_repo` hygiene]
-- [ ] The checkpoint uses the shared quiz engine and has **at least 4 items, at least 3 of type `choice`, and at least 1 `numeric` item whose answer is a function computed from the lesson** (not a typed number). Every item has an `explain`, and each choice's `correct` index is in range [`test_quiz_answers`]. The course certificate is the only lesson without a checkpoint
-- [ ] Provenance: data sources and citations in a Sources & Further Reading section; real data come from `scripts/extract_camels.py` with `data/PROVENANCE.json`; anything else is labelled SYNTHETIC (see "Data and citations")
-- [ ] Python cells have been read for risky calls: `python scripts/lint_cell_risk.py` (see "Security review")
+- [ ] **Human review:** every control that works by dragging also works from the keyboard (see Accessibility rules). CI only checks the structural hygiene: no inline `onclick`/`oninput`/`onchange`/`onkeydown`, no `contenteditable`, no `postMessage` to `'*'`, nothing "locked" [`tests/test_wave2_repo.py::test_hygiene`]
+- [ ] The checkpoint uses the shared quiz engine and has **at least 4 items, at least 3 of type `choice`, and at least 1 `numeric` item whose answer is a function computed from the lesson** (not a typed number). Every item has an `explain`, and each choice's `correct` index is in range [`tests/test_quiz_answers.py`]. The course certificate is the only lesson without a checkpoint
+- [ ] **Human review:** data sources and citations in a Sources & Further Reading section; real data come from `scripts/extract_camels.py` with `data/PROVENANCE.json`; anything else is labelled SYNTHETIC (see "Data and citations"). Only the existing lessons' SYNTHETIC labels are tested; a new lesson's label is read by the reviewer
+- [ ] **Human review:** Python cells have been read for risky calls: `python scripts/lint_cell_risk.py` (see "Security review")
 
 Generated files (regenerate, do not edit)
 - [ ] `python scripts/build_modules.py` (inlines shared code, data, manifest and static outputs)
@@ -34,7 +34,7 @@ Generated files (regenerate, do not edit)
 
 By opening a pull request you agree to license your contribution as follows (full texts: `LICENSE`, `LICENSE-CODE`):
 
-- **Lesson content** (the text, figures, diagrams and course materials in `module.html`, `README.md` and `courses/`) is **CC BY 4.0**. The manifest says `"license": "CC-BY-4.0"`; `tests/test_wave2_repo.py` requires exactly that value.
+- **Lesson content** (the text, figures, diagrams and course materials in `module.html`, `README.md` and `courses/`) is **CC BY 4.0**. The manifest `license` field is the **content** licence and `tests/test_wave2_repo.py` requires exactly `CC-BY-4.0`. Code copied out of a lesson is MIT (see `LICENSE-CODE`).
 - **Code** (`scripts/`, `tests/`, `shared/`, `tools/`, and the Python and JavaScript in lessons) is **MIT**.
 - **Data files** may carry their own source licences (CAMELS-US and USGS NWIS, Daymet, Copernicus and others). Keep the notice in `data/PROVENANCE.json` (`licence_note`), cite the source, and do not bundle data whose licence forbids redistribution.
 - Only submit work you have the right to license. Say in the pull-request description if AI tools helped; they are not listed as authors.

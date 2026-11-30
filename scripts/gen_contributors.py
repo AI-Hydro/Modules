@@ -9,10 +9,16 @@ Sources (nothing else, so the list cannot disagree with what the API and the les
 
 Handles are not linked (a handle in a manifest is not verified here).
 
-Humans only. An entry that names an AI tool or agent ("AI-Hydro Agent", "Claude", "Copilot", a bot)
-is not credited as an author: it is listed, with where it was found, in the "AI assistance" note at the
-bottom of the generated file, and this script prints a notice. Move such an entry out of `author` /
-`authors` (AI assistance is disclosed, it is not authorship).
+Humans only. A name is classified by three simple rules (never by a word anywhere in the name, so
+"Claude Monet" or "Maria Bot" stay people):
+  AI tool       the whole name (trimmed, case-insensitive) is in AI_NAMES ("AI-Hydro Agent", "Claude",
+                "ChatGPT", "Copilot", ...), or it ends in "[bot]", or its last word is "Agent" or "Bot" and
+                it has no other word that looks like a personal name (an "AI-Hydro Agent" has none).
+                Not credited: listed in the "AI assistance" note, a notice is printed, and the test fails
+                until the manifest is fixed (AI assistance is disclosed, it is not authorship).
+  organisation  the whole name is in ORG_NAMES ("AI-Hydro Team", ...). Listed under "Not attributed to an
+                individual"; not an error.
+Escape hatch: a manifest (or course author entry) with `"human_confirmed": true` is always a person.
 
 Usage:  python scripts/gen_contributors.py           rewrite CONTRIBUTORS.md
         python scripts/gen_contributors.py --check   exit 1 if CONTRIBUTORS.md is out of date
@@ -28,7 +34,30 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from repo_lib import ROOT, courses, manifests  # noqa: E402
 
 OUT = ROOT / "CONTRIBUTORS.md"
-NON_HUMAN = re.compile(r"\b(agent|bot|claude|chatgpt|gpt|copilot|gemini|codex|llm|assistant|ai-generated)\b", re.I)
+AI_NAMES = {"ai-hydro agent", "claude", "chatgpt", "copilot", "github copilot", "gemini", "codex", "gpt-4", "gpt-5", "llm",
+            "ai assistant", "ai-hydro assistant", "ai"}
+ORG_NAMES = {"ai-hydro team", "ai-hydro contributors", "ai-hydro", "the ai-hydro team"}
+
+
+def classify(name: str, confirmed: bool = False) -> str:
+    """'human', 'ai' or 'org' (see the module docstring)."""
+    n = " ".join(name.split()).casefold()
+    if confirmed:
+        return "human"
+    if n in ORG_NAMES:
+        return "org"
+    if n in AI_NAMES or n.endswith("[bot]"):
+        return "ai"
+    words = n.split()
+    if len(words) > 1 and words[-1] in ("agent", "bot"):
+        others = [w for w in words[:-1] if w not in ("ai-hydro", "ai", "the")]
+        if not others:
+            return "ai"
+    return "human"
+
+
+def cell(text: str) -> str:
+    return text.replace("|", "\\|")
 
 
 def split_person(text: str) -> tuple[str, str]:
@@ -36,16 +65,21 @@ def split_person(text: str) -> tuple[str, str]:
     return name.strip(), affiliation.strip()
 
 
-def collect() -> tuple[dict, list]:
-    """Return ({casefolded name: {name, affiliation, github, works: [str], roles: set}}, [non-human findings])."""
+def collect() -> tuple[dict, list, list]:
+    """Return ({casefolded name: {name, affiliation, works, roles}}, AI-tool findings, organisational labels)."""
     people: dict[str, dict] = {}
     ai: list[tuple[str, str, str]] = []
+    orgs: list[tuple[str, str, str]] = []
 
-    def add(name: str, affiliation: str, work: str, role: str) -> None:
+    def add(name: str, affiliation: str, work: str, role: str, confirmed: bool = False) -> None:
         if not name:
             return
-        if NON_HUMAN.search(name):
+        kind = classify(name, confirmed)
+        if kind == "ai":
             ai.append((name, work, role))
+            return
+        if kind == "org":
+            orgs.append((name, work, role))
             return
         p = people.setdefault(name.casefold(), {"name": name, "affiliation": "", "works": [], "roles": set()})
         p["affiliation"] = p["affiliation"] or affiliation
@@ -55,21 +89,24 @@ def collect() -> tuple[dict, list]:
 
     for mid, m in manifests().items():
         work = f"module `{mid}`"
-        add(*split_person(m.get("author", "")), work, "author")
+        confirmed = bool(m.get("human_confirmed"))
+        add(*split_person(m.get("author") or ""), work, "author", confirmed)
         for c in m.get("contributors", []):
-            add(*split_person(c), work, "contributor")
+            add(*split_person(c), work, "contributor", confirmed)
     for path, c in courses():
         work = f"course `{c['courseId']}`"
         for key, role in (("authors", "author"), ("contributors", "contributor")):
             for a in c.get(key, []):
                 if isinstance(a, str):
                     a = dict(zip(("name", "affiliation"), split_person(a)))
-                add(a.get("name", "").strip(), a.get("affiliation", "").strip(), work, "maintainer" if "maintainer" in a.get("roles", []) else role)
-    return people, ai
+                add((a.get("name") or "").strip(), (a.get("affiliation") or "").strip(), work,
+                    "maintainer" if "maintainer" in (a.get("roles") or []) else role, bool(a.get("human_confirmed")))
+    return people, ai, orgs
 
 
 def render() -> tuple[str, list]:
-    people, ai = collect()
+    """(text, AI-tool findings). Organisational labels are listed but are not findings."""
+    people, ai, orgs = collect()
     L = ["# Contributors", "",
          "Generated by `python scripts/gen_contributors.py` from the `author` and `contributors` fields of "
          "`modules/*/manifest.json` and `courses/*/course.json`. Do not edit by hand: change the manifest, "
@@ -81,7 +118,12 @@ def render() -> tuple[str, list]:
         L += ["| Name | Affiliation | Roles | Work |", "|---|---|---|---|"]
         for key in sorted(people):
             p = people[key]
-            L.append(f"| {p['name']} | {p['affiliation']} | {', '.join(sorted(p['roles']))} | {'; '.join(p['works'])} |")
+            L.append(f"| {cell(p['name'])} | {cell(p['affiliation'])} | {', '.join(sorted(p['roles']))} | {cell('; '.join(p['works']))} |")
+        L.append("")
+    if orgs:
+        L += ["## Not attributed to an individual", "",
+              "Organisational labels found in the manifests. Name the responsible person in `author` instead.", ""]
+        L += [f"- {n} ({role} of {w})" for n, w, role in orgs]
         L.append("")
     L += ["## AI assistance", "",
           "AI tools can assist with drafting and code in this repository. They are not authors and are not credited "
