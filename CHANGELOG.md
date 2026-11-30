@@ -2,6 +2,14 @@
 
 All notable changes to the learning modules. Versions are per module (`manifest.json` and the manifest embedded in `module.html` carry the same number).
 
+## 2026-11-30 — Author link corrected
+
+Owner request (2026-11-30): "fix the author link". No lesson content changed; module versions are unchanged.
+
+### Course intro-to-hydrology 0.4.2 → 0.4.3
+- The author's GitHub handle and links in `course.json` (`authors[0].github`, `authors[0].profileUrl`, `authorUrl`) pointed to an unrelated account; they now point to `galib9690` (`https://github.com/galib9690`). `api/courses.json` regenerated (the `course.json` sha256 and the course `content_sha256` change).
+- `tests/test_repo.py`: fails if a link or handle of the wrong account reappears in any tracked file, and if a course author's `profileUrl` or the course `authorUrl` disagrees with the `github` handle.
+
 ## 2026-11-30 — Contribution-ready (licences, standalone lessons, credit)
 
 No lesson content changed; module versions are unchanged. Owner approval: "go ahead with the fixes" (2026-11-30), covering CC BY 4.0 for lesson content and MIT for code.

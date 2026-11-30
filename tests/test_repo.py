@@ -164,3 +164,36 @@ def test_dingman_is_cited_consistently_as_a_book_without_chapters():
         for m in re.finditer(r"Dingman[^<]{0,120}", module_text(mod)):
             assert "Chapter" not in m.group(0), mod
     assert "Physical Hydrology" in (ROOT / "CITATIONS.verified.md").read_text()
+
+
+def _tracked_text_files():
+    r = subprocess.run(["git", "ls-files", "-z"], cwd=ROOT, capture_output=True, text=True)
+    names = [n for n in r.stdout.split("\0") if n] if r.returncode == 0 else []
+    paths = [ROOT / n for n in names] or [p for p in ROOT.rglob("*") if ".git" not in p.parts]
+    return [p for p in paths if p.is_file() and p.suffix in {".md", ".json", ".html", ".py", ".js", ".yml", ".yaml", ".cff", ".css", ".txt", ""}]
+
+
+def test_no_link_to_the_wrong_github_account():
+    """The author's GitHub account is galib9690. The handle spelled like the university e-mail name is an
+    unrelated account; the e-mail address itself (…@purdue.edu) is correct and is not matched here."""
+    wrong = re.compile(r"github\.com/" + "mgalib" + r"(?![\w-])|\"github\"\s*:\s*\"" + "mgalib" + "\"", re.I)
+    hits = []
+    for p in _tracked_text_files():
+        try:
+            text = p.read_text(encoding="utf-8")
+        except (UnicodeDecodeError, OSError):
+            continue
+        hits += [f"{p.relative_to(ROOT)}:{i}" for i, line in enumerate(text.splitlines(), 1) if wrong.search(line)]
+    assert not hits, f"link or handle of the wrong GitHub account: {hits}"
+
+
+def test_course_author_links_agree_with_the_github_handle():
+    for cpath in sorted((ROOT / "courses").glob("*/course.json")):
+        course = json.loads(cpath.read_text())
+        profiles = set()
+        for a in course.get("authors", []):
+            if a.get("github") or a.get("profileUrl"):
+                assert a.get("profileUrl") == f"https://github.com/{a.get('github')}", f"{cpath.parent.name}: {a.get('name')}"
+                profiles.add(a["profileUrl"])
+        if course.get("authorUrl", "").startswith("https://github.com/") and profiles:
+            assert course["authorUrl"] in profiles, f"{cpath.parent.name}: authorUrl is not one of the authors' profiles"
