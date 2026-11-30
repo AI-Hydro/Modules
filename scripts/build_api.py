@@ -6,7 +6,8 @@ produces. Nothing here uses today's date:
 
   * updatedAt  = author date of the last git commit that touched modules/<id>/ (courses/<dir>/ for a
                  course). Without git history (a shallow clone) it falls back to the committed value.
-  * createdAt  = the manifest's createdAt, else the date of the first commit touching the module.
+  * createdAt  = the manifest's createdAt (required by validate_manifests.py). The first-commit date is a
+                 fallback only for a manifest that fails validation; it is not stable across a merge.
   * certification  has two independent fields:
         metadata_complete   True when the manifest carries a citation, description, tags and a
                             positive estimatedMinutes (checks_passed / checks_failed list them). It

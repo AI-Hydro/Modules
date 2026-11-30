@@ -10,7 +10,7 @@ An array, one entry per `modules/<id>/manifest.json`, sorted by module id. Every
 |---|---|
 | `moduleId`, `title`, `description`, `version`, `license`, `author`, `topic`, `level`, `estimatedMinutes`, `tags`, `requires`, `citation`, `isFeatured`, `courseId`, `courseOrder` | `manifest.json` |
 | `downloadUrl`, `githubUrl` | manifest value, else derived from `moduleId` |
-| `createdAt` | manifest value, else the date of the first git commit touching `modules/<id>/` |
+| `createdAt` | the manifest's `createdAt` (required, `YYYY-MM-DD`) |
 | `updatedAt` | **author date of the last git commit that touched `modules/<id>/`** (not the build date; without history it keeps the previous value) |
 | `downloadCount`, `githubReactions`, `discussionUrl` | kept from the previous file; **not refreshed**: Discussions are disabled on this repository, so `githubReactions` stays 0 and `discussionUrl` empty (the extension still reads `githubReactions`, so the field stays) |
 | `certification` | see below |

@@ -60,7 +60,9 @@ def test_manifest_and_embedded_versions_agree(mod):
 def test_changelog_records_each_version(mod):
     ver = json.loads((MODULES / mod / "manifest.json").read_text())["version"]
     log = (ROOT / "CHANGELOG.md").read_text()
-    assert re.search(rf"### {re.escape(mod)} .*→ {re.escape(ver)}", log), mod
+    assert re.search(rf"### {re.escape(mod)} .*→ {re.escape(ver)}", log), (
+        f"CHANGELOG.md needs a heading for this version, for example '### {mod} new → {ver}' "
+        f"(or '### {mod} <old version> → {ver}' for an update)")
 
 
 @pytest.mark.parametrize("mod", IDS)

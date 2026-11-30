@@ -68,6 +68,32 @@ def test_validate_manifests_catches_disagreement_and_bad_fields(tmp_path):
     assert any("license" in e for e in validate_manifests.check_module(d))
 
 
+def test_validate_manifests_requires_a_created_date_and_rejects_scaffold_placeholders(tmp_path):
+    d = tmp_path / "dem-to-twi"; d.mkdir()
+    for f in ("module.html", "manifest.json", "README.md"):
+        (d / f).write_bytes((MODULES / "dem-to-twi" / f).read_bytes())
+    man = json.loads((d / "manifest.json").read_text())
+    created = man.pop("createdAt")
+    (d / "manifest.json").write_text(json.dumps(man))
+    assert any("'createdAt'" in e and "YYYY-MM-DD" in e for e in validate_manifests.check_module(d))
+    for bad in ("30 November 2026", "2026-11-30T10:00:00Z", 20261130):
+        man["createdAt"] = bad
+        (d / "manifest.json").write_text(json.dumps(man))
+        assert any("createdAt" in e and "YYYY-MM-DD" in e for e in validate_manifests.check_module(d)), bad
+    (d / "manifest.json").write_bytes((MODULES / "dem-to-twi" / "manifest.json").read_bytes())
+    assert validate_manifests.check_module(d) == [] and re.fullmatch(r"\d{4}-\d{2}-\d{2}", created)
+    (d / "README.md").write_text((d / "README.md").read_text() + "\n" + validate_manifests.PLACEHOLDER + ": objectives\n")
+    errs = validate_manifests.check_module(d)
+    assert len(errs) == 1 and "README.md still has 1 scaffold placeholder" in errs[0]
+
+
+def test_the_api_created_date_is_the_manifest_date_for_every_module():
+    """Not a git date: that differs between a contributor's commit, the merge commit and main."""
+    api = {m["moduleId"]: m["createdAt"] for m in json.loads((ROOT / "api/modules.json").read_text())}
+    for mod in IDS:
+        assert api[mod] == json.loads((MODULES / mod / "manifest.json").read_text())["createdAt"], mod
+
+
 def test_course_graph_is_valid_and_matches_manifest_order():
     from repo_lib import courses
     for path, c in courses():
@@ -83,9 +109,10 @@ def test_readme_table_and_course_page_are_generated_from_the_manifests():
         assert f"(modules/{mod}/)" in readme, mod
     course = (ROOT / "courses/intro-to-hydrology/README.md").read_text()
     assert "flowchart TD" in course
-    for mod in IDS:
-        assert f"(../../modules/{mod}/)" in course, mod
     cj = json.loads((ROOT / "courses/intro-to-hydrology/course.json").read_text())
+    # the course page lists the course's own lessons; a standalone lesson is in the README table only
+    for mod in [m["id"] for m in cj["modules"]]:
+        assert f"(../../modules/{mod}/)" in course, mod
     for m in cj["modules"]:
         for p in m.get("prerequisites", []):
             i, j = [x["id"] for x in cj["modules"]].index(p) + 1, [x["id"] for x in cj["modules"]].index(m["id"]) + 1

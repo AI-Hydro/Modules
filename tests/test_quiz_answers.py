@@ -26,6 +26,8 @@ def q_cfs(mod, name):
 
 
 def test_every_module_with_a_checkpoint_uses_the_shared_engine():
+    missing = sorted(set(QUIZ_MODULES) - set(quiz_dump()))
+    assert not missing, f"no checkpoint found (HydroQuiz.mount with the shared engine, see CONTRIBUTING 'Checkpoints'): {missing}"
     assert sorted(quiz_dump()) == QUIZ_MODULES
     for mod in QUIZ_MODULES:
         t = module_text(mod)
@@ -38,16 +40,18 @@ def test_every_module_with_a_checkpoint_uses_the_shared_engine():
 def test_each_checkpoint_keeps_its_three_content_questions_and_adds_computed_ones():
     for mod in QUIZ_MODULES:
         items = quiz_dump()[mod]["items"]
-        assert len(items) >= 4, mod
-        assert sum(1 for i in items if i["type"] == "choice") >= 3, mod
+        kinds = [i["type"] for i in items]
+        assert len(items) >= 4, f"{mod}: the checkpoint has {len(items)} item(s); at least 4 are required"
+        assert kinds.count("choice") >= 3, f"{mod}: the checkpoint has {kinds.count('choice')} 'choice' item(s); at least 3 are required"
         numeric = [i for i in items if i["type"] == "numeric"]
-        assert numeric, mod        # at least one numeric item (every current lesson has one)
+        assert numeric, f"{mod}: the checkpoint needs at least 1 'numeric' item whose answer is a function computed from the lesson"
         for i in numeric:
-            assert isinstance(i["expected"], (int, float)) and math.isfinite(i["expected"])
+            assert isinstance(i["expected"], (int, float)) and math.isfinite(i["expected"]), \
+                f"{mod}/{i['id']}: the numeric answer function did not return a finite number"
         for i in items:
             if i["type"] == "choice":
-                assert 0 <= i["expected"] < len(i["options"])
-            assert i["explain"], (mod, i["id"])
+                assert 0 <= i["expected"] < len(i["options"]), f"{mod}/{i['id']}: 'correct' is not the index of an option"
+            assert i["explain"], f"{mod}/{i['id']}: every item needs an 'explain'"
 
 
 def test_numeric_items_are_not_typed_into_the_page():
@@ -55,7 +59,8 @@ def test_numeric_items_are_not_typed_into_the_page():
     for mod in QUIZ_MODULES:
         t = module_text(mod)
         for m in re.finditer(r"type: 'numeric'.*?answer: ([^,}]+)", t, re.S):
-            assert not re.match(r"[-+]?[0-9.]", m.group(1).strip()), (mod, m.group(1))
+            assert not re.match(r"[-+]?[0-9.]", m.group(1).strip()), \
+                f"{mod}: a numeric item has the typed answer {m.group(1).strip()!r}; write `answer: function () {{ ... }}` computed from the lesson"
 
 
 def test_baseflow_answers():
