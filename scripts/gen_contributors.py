@@ -1,0 +1,159 @@
+#!/usr/bin/env python3
+"""Generate CONTRIBUTORS.md from the people named in the manifests.
+
+Sources (nothing else, so the list cannot disagree with what the API and the lessons say):
+  modules/<id>/manifest.json   "author"        "Name, Institution"          (required)
+                               "contributors"  ["Name, Institution", ...]   (optional)
+  courses/<dir>/course.json    "authors"       [{name, affiliation, roles?}, ...]
+                               "contributors"  same shape as authors        (optional)
+
+Handles are not linked (a handle in a manifest is not verified here).
+
+Humans only. A name is classified by three simple rules (never by a word anywhere in the name, so
+"Claude Monet" or "Maria Bot" stay people):
+  AI tool       the whole name (trimmed, case-insensitive) is in AI_NAMES ("AI-Hydro Agent", "Claude",
+                "ChatGPT", "Copilot", ...), or it ends in "[bot]", or its last word is "Agent" or "Bot" and
+                it has no other word that looks like a personal name (an "AI-Hydro Agent" has none).
+                Not credited: listed in the "AI assistance" note, a notice is printed, and the test fails
+                until the manifest is fixed (AI assistance is disclosed, it is not authorship).
+  organisation  the whole name is in ORG_NAMES ("AI-Hydro Team", ...). Listed under "Not attributed to an
+                individual"; not an error.
+Escape hatch: a manifest (or course author entry) with `"human_confirmed": true` is always a person.
+
+Usage:  python scripts/gen_contributors.py           rewrite CONTRIBUTORS.md
+        python scripts/gen_contributors.py --check   exit 1 if CONTRIBUTORS.md is out of date
+"""
+from __future__ import annotations
+
+import argparse
+import re
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from repo_lib import ROOT, courses, manifests  # noqa: E402
+
+OUT = ROOT / "CONTRIBUTORS.md"
+AI_NAMES = {"ai-hydro agent", "claude", "chatgpt", "copilot", "github copilot", "gemini", "codex", "gpt-4", "gpt-5", "llm",
+            "ai assistant", "ai-hydro assistant", "ai"}
+ORG_NAMES = {"ai-hydro team", "ai-hydro contributors", "ai-hydro", "the ai-hydro team"}
+
+
+def classify(name: str, confirmed: bool = False) -> str:
+    """'human', 'ai' or 'org' (see the module docstring)."""
+    n = " ".join(name.split()).casefold()
+    if confirmed:
+        return "human"
+    if n in ORG_NAMES:
+        return "org"
+    if n in AI_NAMES or n.endswith("[bot]"):
+        return "ai"
+    words = n.split()
+    if len(words) > 1 and words[-1] in ("agent", "bot"):
+        others = [w for w in words[:-1] if w not in ("ai-hydro", "ai", "the")]
+        if not others:
+            return "ai"
+    return "human"
+
+
+def cell(text: str) -> str:
+    return text.replace("|", "\\|")
+
+
+def split_person(text: str) -> tuple[str, str]:
+    name, _, affiliation = text.partition(",")
+    return name.strip(), affiliation.strip()
+
+
+def collect() -> tuple[dict, list, list]:
+    """Return ({casefolded name: {name, affiliation, works, roles}}, AI-tool findings, organisational labels)."""
+    people: dict[str, dict] = {}
+    ai: list[tuple[str, str, str]] = []
+    orgs: list[tuple[str, str, str]] = []
+
+    def add(name: str, affiliation: str, work: str, role: str, confirmed: bool = False) -> None:
+        if not name:
+            return
+        kind = classify(name, confirmed)
+        if kind == "ai":
+            ai.append((name, work, role))
+            return
+        if kind == "org":
+            orgs.append((name, work, role))
+            return
+        p = people.setdefault(name.casefold(), {"name": name, "affiliation": "", "works": [], "roles": set()})
+        p["affiliation"] = p["affiliation"] or affiliation
+        if work not in p["works"]:
+            p["works"].append(work)
+        p["roles"].add(role)
+
+    for mid, m in manifests().items():
+        work = f"module `{mid}`"
+        confirmed = bool(m.get("human_confirmed"))
+        add(*split_person(m.get("author") or ""), work, "author", confirmed)
+        for c in m.get("contributors", []):
+            add(*split_person(c), work, "contributor", confirmed)
+    for path, c in courses():
+        work = f"course `{c['courseId']}`"
+        for key, role in (("authors", "author"), ("contributors", "contributor")):
+            for a in c.get(key, []):
+                if isinstance(a, str):
+                    a = dict(zip(("name", "affiliation"), split_person(a)))
+                add((a.get("name") or "").strip(), (a.get("affiliation") or "").strip(), work,
+                    "maintainer" if "maintainer" in (a.get("roles") or []) else role, bool(a.get("human_confirmed")))
+    return people, ai, orgs
+
+
+def render() -> tuple[str, list]:
+    """(text, AI-tool findings). Organisational labels are listed but are not findings."""
+    people, ai, orgs = collect()
+    L = ["# Contributors", "",
+         "Generated by `python scripts/gen_contributors.py` from the `author` and `contributors` fields of "
+         "`modules/*/manifest.json` and `courses/*/course.json`. Do not edit by hand: change the manifest, "
+         "run the script and commit both. `--check` runs in CI.", "",
+         "People are credited for authoring or contributing to a lesson or course. Lesson content is licensed "
+         "[CC BY 4.0](LICENSE) (attribute the authors named in the manifest and the Sources section of the lesson); "
+         "code is [MIT](LICENSE-CODE).", ""]
+    if people:
+        L += ["| Name | Affiliation | Roles | Work |", "|---|---|---|---|"]
+        for key in sorted(people):
+            p = people[key]
+            L.append(f"| {cell(p['name'])} | {cell(p['affiliation'])} | {', '.join(sorted(p['roles']))} | {cell('; '.join(p['works']))} |")
+        L.append("")
+    if orgs:
+        L += ["## Not attributed to an individual", "",
+              "Organisational labels found in the manifests. Name the responsible person in `author` instead.", ""]
+        L += [f"- {n} ({role} of {w})" for n, w, role in orgs]
+        L.append("")
+    L += ["## AI assistance", "",
+          "AI tools can assist with drafting and code in this repository. They are not authors and are not credited "
+          "in the table above: a person is responsible for each lesson, and the pull-request review is the control "
+          "(see the Security review in [CONTRIBUTING.md](CONTRIBUTING.md)). Disclose AI assistance in the pull-request "
+          "description; add a line to `README.md` of the lesson if it matters for readers.", ""]
+    if ai:
+        L += ["Entries naming an AI tool found in the manifests (moved here from the credits; remove them from the manifest):", ""]
+        L += [f"- {n} ({role} of {w})" for n, w, role in ai]
+        L.append("")
+    return "\n".join(L).rstrip("\n") + "\n", ai
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--check", action="store_true", help="exit 1 if CONTRIBUTORS.md is out of date")
+    args = ap.parse_args()
+    text, ai = render()
+    for n, w, role in ai:
+        print(f"notice: {n!r} ({role} of {w}) names an AI tool; not credited as a person", file=sys.stderr)
+    if args.check:
+        if not OUT.exists() or OUT.read_text(encoding="utf-8") != text:
+            print("stale: CONTRIBUTORS.md (run python scripts/gen_contributors.py)")
+            return 1
+        print("CONTRIBUTORS.md is up to date")
+        return 0
+    OUT.write_text(text, encoding="utf-8")
+    print("wrote CONTRIBUTORS.md")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

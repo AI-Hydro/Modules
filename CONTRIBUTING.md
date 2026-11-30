@@ -2,16 +2,48 @@
 
 ## Quick checklist
 
-- [ ] `modules/<your-id>/module.html` — the self-contained module
-- [ ] `modules/<your-id>/manifest.json` — metadata (required fields below)
-- [ ] `modules/<your-id>/README.md` — description, learning objectives, prerequisites
-- [ ] `modules/<your-id>/thumbnail.png` — 640×360 screenshot (optional but recommended)
-- [ ] Module renders correctly in a plain browser with no AI-Hydro bridge (standalone rule below)
-- [ ] Module opens without CSP errors in AI-Hydro HTML Preview (`python scripts/check_csp.py` is clean)
-- [ ] At least one interactive element (slider, quiz, map, chart)
-- [ ] A checkpoint built with the shared quiz engine, with at least one numeric or interpretive item whose answer is computed from the lesson
-- [ ] Provenance footer with data sources and citations
-- [ ] `python scripts/build_modules.py`, `python scripts/gen_docs.py` and the tests pass (see "Checks")
+A lesson can stand alone or belong to a course. **Course membership is not required**: a standalone lesson has no `courseId` or `courseOrder`, and no `course.json` lists it. Items with a bracket are enforced by CI (`.github/workflows/checks.yml`) through the named check; items marked **human review** are not machine-checked and are what the reviewer reads for.
+
+Files
+- [ ] `modules/<your-id>/module.html`: the self-contained lesson, under 250,000 bytes [`test_wave2_repo`]. The directory name is the `moduleId` (lowercase, hyphens)
+- [ ] `modules/<your-id>/manifest.json`: metadata (fields below) [`validate_manifests.py`]
+- [ ] `modules/<your-id>/README.md`: description, learning objectives, prerequisites (its presence is checked) [`validate_manifests.py`]
+- [ ] `modules/<your-id>/thumbnail.png`: 640x360 screenshot (optional but recommended)
+- [ ] `modules/<your-id>/data/` and `static/` if the lesson bundles data or pre-rendered outputs (see below)
+- [ ] An entry in `CHANGELOG.md`, with a heading of the form `### <your-id> … → <version>` (for example `### <your-id> new → 0.1.0`; the id, an arrow and the manifest version are matched) [`tests/test_repo.py::test_changelog_records_each_version`]
+- [ ] A baseline entry for the theme ratchet: run `python tests/test_theme_ratchet.py --write` once the page is final; it records your count of hard-coded colours in `tests/theme_hex_baseline.json`, and the count may only go down afterwards [`tests/test_theme_ratchet.py::test_every_module_has_a_baseline_and_none_is_over_it`]
+- [ ] Every DOI the lesson cites passes the cite-verify gate and has a `| <doi> | PASS |` row in `CITATIONS.verified.md` [`tests/test_repo.py::test_every_doi_in_the_modules_passed_the_gate`]
+
+Lesson
+- [ ] Renders in a plain browser with no AI-Hydro bridge (standalone rule below); every executable cell has a pre-rendered output, with alt text for each figure [`test_wave2_repo`]
+- [ ] Opens without CSP errors: `python scripts/check_csp.py` is clean (no external scripts; Google Fonts is the only external host, at most two font links)
+- [ ] **Human review:** every control that works by dragging also works from the keyboard (see Accessibility rules). CI only checks the structural hygiene: no inline `onclick`/`oninput`/`onchange`/`onkeydown`, no `contenteditable`, no `postMessage` to `'*'`, nothing "locked" [`tests/test_wave2_repo.py::test_hygiene`]
+- [ ] The checkpoint uses the shared quiz engine and has **at least 4 items, at least 3 of type `choice`, and at least 1 `numeric` item whose answer is a function computed from the lesson** (not a typed number). Every item has an `explain`, and each choice's `correct` index is in range [`tests/test_quiz_answers.py`]. The course certificate is the only lesson without a checkpoint
+- [ ] **Human review:** data sources and citations in a Sources & Further Reading section; real data come from `scripts/extract_camels.py` with `data/PROVENANCE.json`; anything else is labelled SYNTHETIC (see "Data and citations"). Only the existing lessons' SYNTHETIC labels are tested; a new lesson's label is read by the reviewer
+- [ ] **Human review:** Python cells have been read for risky calls: `python scripts/lint_cell_risk.py` (see "Security review")
+
+Generated files (regenerate, do not edit)
+- [ ] `python scripts/build_modules.py` (inlines shared code, data, manifest and static outputs)
+- [ ] `python scripts/render_static_outputs.py`
+- [ ] `python scripts/gen_docs.py` (README module table; course page)
+- [ ] `python scripts/gen_contributors.py` (CONTRIBUTORS.md)
+- [ ] `python scripts/build_api.py` (api/*.json with the per-file sha256)
+- [ ] Every command in "Checks" below passes locally
+
+## Licence of what you contribute
+
+By opening a pull request you agree to license your contribution as follows (full texts: `LICENSE`, `LICENSE-CODE`):
+
+- **Lesson content** (the text, figures, diagrams and course materials in `module.html`, `README.md` and `courses/`) is **CC BY 4.0**. The manifest `license` field is the **content** licence and `tests/test_wave2_repo.py` requires exactly `CC-BY-4.0`. Code copied out of a lesson is MIT (see `LICENSE-CODE`).
+- **Code** (`scripts/`, `tests/`, `shared/`, `tools/`, and the Python and JavaScript in lessons) is **MIT**.
+- **Data files** may carry their own source licences (CAMELS-US and USGS NWIS, Daymet, Copernicus and others). Keep the notice in `data/PROVENANCE.json` (`licence_note`), cite the source, and do not bundle data whose licence forbids redistribution.
+- Only submit work you have the right to license. Say in the pull-request description if AI tools helped; they are not listed as authors.
+
+Attribution expected from reuse of a lesson: the author(s) named in its `manifest.json` (`CONTRIBUTORS.md` lists everyone), the lesson title, the repository URL and the licence (see `CITATION.cff`).
+
+## Credit
+
+`author` is a person, written `"Name, Institution"`. People who helped but are not the lead author go in the optional `contributors` list of the same strings. `CONTRIBUTORS.md` is generated from these fields by `python scripts/gen_contributors.py`; CI fails if it is stale. AI tools are not authors: an entry that names one is moved to the "AI assistance" note of that file.
 
 ## Required manifest fields
 
@@ -34,6 +66,8 @@
   "citation": { "text": "Author (Year). Title. Venue.", "doi": "10.xxxx/xxxx" }
 }
 ```
+
+Optional: `"contributors": ["Name, Institution"]`, `createdAt`. `courseId` and `courseOrder` are set only by a lesson that a `courses/<dir>/course.json` lists, and must then match it; a standalone lesson has neither. `moduleId` equals the directory name, `version` is `major.minor.patch` and the page footer shows `v<version>`.
 
 **Valid levels:** `intro`, `intermediate`, `advanced`. **Suggested topics:** `terrain-analysis`, `streamflow`, `hydrograph`, `water-quality`, `modelling`, `remote-sensing`, `data-access`.
 `updatedAt` is not kept in the manifest: the API takes it from the last git commit that touched the module. `createdAt` is optional (otherwise the first commit date is used).
@@ -128,6 +162,7 @@ These run on every pull request (`.github/workflows/checks.yml`) and are the sam
 python scripts/build_modules.py --check          # shared code, data, manifests and static outputs are inlined
 python scripts/render_static_outputs.py --check  # a cell's pre-rendered output matches its current source
 python scripts/gen_docs.py --check               # README table and course page match the manifests
+python scripts/gen_contributors.py --check       # CONTRIBUTORS.md matches the manifests
 python scripts/validate_manifests.py             # manifests valid; embedded block agrees; course graph valid
 python scripts/check_csp.py                      # no external hosts except Google Fonts, no eval/fetch/WebSocket
 python scripts/build_api.py --check              # api/*.json are current (including the per-file sha256)

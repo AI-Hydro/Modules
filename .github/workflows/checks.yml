@@ -36,6 +36,9 @@ jobs:
       - name: README module table and course page are generated from the manifests
         run: python scripts/gen_docs.py --check
 
+      - name: CONTRIBUTORS.md is generated from the manifests
+        run: python scripts/gen_contributors.py --check
+
       - name: Manifests, embedded manifests and course.json are valid and agree
         run: python scripts/validate_manifests.py
 

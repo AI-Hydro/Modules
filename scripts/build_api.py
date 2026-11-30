@@ -65,6 +65,7 @@ def build_modules(existing: dict[str, dict]) -> list[dict]:
         data.setdefault("createdAt", git_date(f"modules/{module_id}", first=True) or prev.get("createdAt"))
         data["updatedAt"] = git_date(f"modules/{module_id}") or prev.get("updatedAt") or data["createdAt"]
         data.setdefault("downloadCount", prev.get("downloadCount", 0))
+        # not refreshed (Discussions are disabled on this repository); the extension still reads the field
         data.setdefault("githubReactions", prev.get("githubReactions", 0))
         data.setdefault("discussionUrl", prev.get("discussionUrl", ""))
         data.setdefault("isFeatured", False)

@@ -4,9 +4,8 @@ name: Build Modules API
 #  - On every push to main that can change the API, `verify` checks that the committed api/*.json
 #    (including the per-file sha256 values) matches the files. PRs already have to commit the
 #    regenerated API (checks.yml runs build_api.py --check), so main never needs a bot commit.
-#  - Discussion reaction counts are cosmetic. `refresh-reactions` runs only on manual dispatch: it
-#    rebuilds the API, refreshes the counts and pushes a branch `bot/api-refresh-<run id>`; open a PR
-#    from it and merge it like any other change.
+#  - There is no reaction-count refresh: Discussions are disabled on this repository, so the count was
+#    always 0. `githubReactions` stays in the API (the extension reads it) and is not refreshed.
 on:
   push:
     branches: [main]
@@ -16,11 +15,9 @@ on:
       - 'shared/**'
       - 'api/**'
       - 'scripts/build_api.py'
-  workflow_dispatch:
 
 jobs:
   verify:
-    if: github.event_name == 'push'
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -30,91 +27,3 @@ jobs:
           fetch-depth: 0   # updatedAt comes from the last git commit touching each module
       - name: Committed API matches the files (hashes included)
         run: python3 scripts/build_api.py --check
-
-  refresh-reactions:
-    if: github.event_name == 'workflow_dispatch'
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write      # pushes a bot/ branch only; main is protected by the repository ruleset
-      discussions: read
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-      - name: Build api/modules.json and api/courses.json
-        run: python3 scripts/build_api.py
-      - name: Scrape GitHub Discussion reactions
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          python3 - <<'EOF'
-          import json, subprocess, os
-
-          api_path = "api/modules.json"
-          if not os.path.exists(api_path):
-              print("No api/modules.json found, skipping reaction scrape")
-              exit(0)
-
-          with open(api_path) as f:
-              items = json.load(f)
-
-          repo = "AI-Hydro/Modules"
-          updated = False
-
-          for item in items:
-              module_id = item["moduleId"]
-              title = item.get("title", module_id)
-
-              search_result = subprocess.run(
-                  ["gh", "api", f"repos/{repo}/discussions",
-                   "--jq", f'[.[] | select(.title == "Module: {title}")] | first'],
-                  capture_output=True, text=True
-              )
-              discussion = None
-              if search_result.returncode == 0 and search_result.stdout.strip() not in ("", "null"):
-                  try:
-                      discussion = json.loads(search_result.stdout.strip())
-                  except Exception:
-                      pass
-
-              if discussion:
-                  reactions_result = subprocess.run(
-                      ["gh", "api", f"repos/{repo}/discussions/{discussion['number']}/reactions",
-                       "--jq", "length"],
-                      capture_output=True, text=True
-                  )
-                  if reactions_result.returncode == 0:
-                      try:
-                          count = int(reactions_result.stdout.strip())
-                          if item.get("githubReactions") != count:
-                              item["githubReactions"] = count
-                              updated = True
-                      except ValueError:
-                          pass
-                  new_url = discussion.get("html_url", "")
-                  if new_url and item.get("discussionUrl") != new_url:
-                      item["discussionUrl"] = new_url
-                      updated = True
-
-          if updated:
-              with open(api_path, "w") as f:
-                  json.dump(items, f, indent=2)
-                  f.write("\n")
-              print("Updated reaction counts in api/modules.json")
-          else:
-              print("No reaction count changes")
-          EOF
-      - name: Push a refresh branch (open a PR from it)
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add api/modules.json api/courses.json
-          if git diff --staged --quiet; then
-            echo "No changes to the API files"
-          else
-            branch="bot/api-refresh-${{ github.run_id }}"
-            git switch -c "$branch"
-            git commit -m "ci: refresh API reaction counts"
-            git push origin "$branch"
-            echo "Open a PR: https://github.com/${{ github.repository }}/compare/main...$branch"
-          fi

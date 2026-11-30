@@ -19,8 +19,7 @@ import gen_docs  # noqa: E402
 import validate_manifests  # noqa: E402
 
 IDS = sorted(p.name for p in MODULES.iterdir() if p.is_dir())
-BASELINE_TOTAL_BYTES = 671_451          # sum of the eight module.html files at the Wave 1 head (b7d833d)
-MAX_GROWTH_BYTES = 1_500_000
+MAX_PAGE_BYTES = 250_000                # hard cap per module.html; there is no total budget, so new lessons can be added
 
 
 def script(name, *args):
@@ -145,13 +144,14 @@ def test_build_api_workflow_triggers_and_runs_the_script():
     assert {"modules/**", "courses/**", "shared/**"} <= set(on["push"]["paths"])
     text = (ROOT / ".github/workflows/build-api.yml").read_text()
     assert "scripts/build_api.py" in text and "fetch-depth: 0" in text
-    assert "api/courses.json" in text
     assert "datetime" not in text
-    # ADR-010: main is verified, never committed to by the bot; refreshes go to a reviewed branch
+    # ADR-010: main is verified, never committed to by the bot. Discussions are disabled, so there is no
+    # reaction refresh job (and nothing in the workflow writes to the repository).
     assert "scripts/build_api.py --check" in text
-    assert "git push origin \"$branch\"" in text
-    assert "schedule" not in on
-    assert "git push && exit 0" not in text
+    assert "schedule" not in on and "workflow_dispatch" not in on
+    assert set(wf["jobs"]) == {"verify"}
+    assert "refresh-reactions" not in text and "discussions" not in text
+    assert "git push" not in text and "contents: write" not in text
 
 
 def test_pr_workflow_runs_every_check():
@@ -159,7 +159,7 @@ def test_pr_workflow_runs_every_check():
     assert "pull_request" in wf.get("on", wf.get(True))
     text = (ROOT / ".github/workflows/checks.yml").read_text()
     for cmd in ["scripts/build_modules.py --check", "scripts/render_static_outputs.py --check", "scripts/gen_docs.py --check",
-                "scripts/validate_manifests.py", "scripts/check_csp.py", "scripts/build_api.py --check", "pytest tests", "node --test tests/js"]:
+                "scripts/gen_contributors.py --check", "scripts/validate_manifests.py", "scripts/check_csp.py", "scripts/build_api.py --check", "pytest tests", "node --test tests/js"]:
         assert cmd in text, cmd
 
 
@@ -243,12 +243,10 @@ def test_every_executable_cell_ships_a_pre_rendered_output(mod):
             assert 'src="data:image/png;base64,' in img
 
 
-def test_page_size_growth_stays_under_the_budget_and_is_reported():
-    sizes = {m: len((MODULES / m / "module.html").read_bytes()) for m in IDS}
-    growth = sum(sizes.values()) - BASELINE_TOTAL_BYTES
-    assert growth < MAX_GROWTH_BYTES, f"{growth} bytes added in total"
-    for mod, sz in sizes.items():
-        assert sz < 250_000, (mod, sz)
+def test_every_page_stays_under_the_size_cap():
+    for mod in IDS:
+        sz = len((MODULES / mod / "module.html").read_bytes())
+        assert sz < MAX_PAGE_BYTES, (mod, sz)
 
 
 # ── hygiene ──────────────────────────────────────────────────────────────────────────────────

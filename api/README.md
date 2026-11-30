@@ -12,7 +12,7 @@ An array, one entry per `modules/<id>/manifest.json`, sorted by module id. Every
 | `downloadUrl`, `githubUrl` | manifest value, else derived from `moduleId` |
 | `createdAt` | manifest value, else the date of the first git commit touching `modules/<id>/` |
 | `updatedAt` | **author date of the last git commit that touched `modules/<id>/`** (not the build date; without history it keeps the previous value) |
-| `downloadCount`, `githubReactions`, `discussionUrl` | kept from the previous file; reactions are refreshed from GitHub Discussions by the workflow |
+| `downloadCount`, `githubReactions`, `discussionUrl` | kept from the previous file; **not refreshed**: Discussions are disabled on this repository, so `githubReactions` stays 0 and `discussionUrl` empty (the extension still reads `githubReactions`, so the field stays) |
 | `certification` | see below |
 | `files`, `content_sha256` | the trust anchor, see below |
 
