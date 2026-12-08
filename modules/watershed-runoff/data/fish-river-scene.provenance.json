@@ -70,9 +70,9 @@
   "note": "Real-basin 3-D scene for the watershed-runoff lesson: Copernicus GLO-30 DEM of the Fish River basin (USGS 01013500), masked to the delineated polygon, so the scene is an island: there is no terrain outside the divide. Channels are DEM-derived (pysheds D8) at the stated threshold, not mapped rivers; lakes are flat in the DEM. Vertical exaggeration is printed in the lesson. No provenance is printed on the poster. generated_at is omitted so that a rebuild is byte-identical.",
   "outputs": [
     {
-      "bytes": 564,
+      "bytes": 569,
       "file": "fish-river-poster.attrs.json",
-      "sha256": "7a2a1a2e5599de6dbb670dee42c4674de006861d3b2dba6e93406d674ee634aa"
+      "sha256": "c04c33353a1eafee328236783279a89ef61c1c4afc5a3ff562bf9823873d6491"
     },
     {
       "bytes": 41768,
@@ -131,7 +131,7 @@
   },
   "schema": "hydrofigs.provenance/2",
   "script": "tools/build_scene3d.py",
-  "script_sha256": "8e203552cdb03170f65157c595443c1599bd8a1bb813a34b5435453cf8ca81d7",
+  "script_sha256": "2ab3e9ccb250d9ccbff5f6eb922f7effb68bbdcc82bc46e501b82090127543ea",
   "synthetic": false,
   "synthetic_label": null
 }

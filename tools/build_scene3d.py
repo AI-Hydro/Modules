@@ -512,7 +512,8 @@ def build(evidence: Path):
                 "citation": man["citation"], "doi": "10.5270/ESA-c5d3d65"},
     }
     rows_v, cols_v = np.nonzero(valid)
-    where_outlet = compass(outlet[1] - cols_v.mean(), -(outlet[0] - rows_v.mean()))   # rows grow southward
+    # where the outlet lies on the map, measured from the centre of the grid (rows grow southward)
+    where_outlet = compass(outlet[1] - (C - 1) / 2.0, -(outlet[0] - (R - 1) / 2.0))
     png, (pw, ph) = render_poster(zq, cell, outline_m, chan_m, gx0, gy0, VERT_EXAG, CHANNEL_THRESHOLD_KM2, conv)
     relief_m = zmax - zmin
     attrs = {

@@ -32,6 +32,14 @@ test('the synthetic terrain has no pits and one outlet; filling still removes a 
   for (let i = 0; i < N * N; i++) if (i !== R2.outlet.r * N + R2.outlet.c) assert.ok(R2.rec[i] >= 0);
 });
 
+test('no stream cell lies on the edge of the synthetic model, except the outlet', () => {
+  const N = w.N, R = w.ROUTE, o = R.outlet.r * N + R.outlet.c;
+  for (let i = 0; i < N * N; i++) {
+    const r = (i / N) | 0, c = i % N;
+    if (i !== o && (r === 0 || c === 0 || r === N - 1 || c === N - 1)) assert.ok(R.acc[i] < w.STREAM_MIN_CELLS, `edge cell (${r}, ${c}) carries ${R.acc[i]} cells`);
+  }
+});
+
 test('the synthetic terrain drains as a branching network (not a single trunk)', () => {
   const N = w.N, R = w.ROUTE, T = w.STREAM_MIN_CELLS;
   const stream = (i) => R.acc[i] >= T;
