@@ -13,7 +13,7 @@
     "watershed-runoff": 164
   },
   "max": {
-    "baseflow-separation": 115,
+    "baseflow-separation": 5,
     "capstone-basin-story": 122,
     "course-certificate": 89,
     "dem-to-twi": 136,
@@ -22,7 +22,7 @@
     "reading-a-hydrograph": 11,
     "real-streamflow-data": 98,
     "runoff-generation": 195,
-    "water-cycle-in-motion": 144,
+    "water-cycle-in-motion": 55,
     "watershed-runoff": 5
   },
   "migrated": [

@@ -57,3 +57,17 @@ def test_standard_filter_stated_with_verified_references():
 
 def test_fonts_linked_once():
     assert T.count("fonts.googleapis.com/css2") == 1
+
+
+def test_live_chart_wording_and_no_stored_figure():
+    from helpers import ROOT
+    body = T[T.index("<body"):T.index("/*@@BEGIN js:shared/ready.js")]
+    for stale in ["aihydro.rewriteCell", "Run the kernel", "pure DOM", "(shared/lyne_hollick.js and .py)", "dominated by snowmelt", "m³/s, synthetic"]:
+        assert stale not in body, stale
+    assert 'class="hy-compare"' in body and "aihydro-compare" not in T      # the lesson's own wipe; the preview adds no second slider
+    assert "css:shared/theme.css" in T and "True baseflow (synthetic)" in T
+    # owner decision 2026-12-08: no stored matplotlib figure where the page draws a themed chart of the same data
+    assert 'data-static-figure="none"' in body
+    assert not (ROOT / "modules" / "baseflow-separation" / "static" / "lh-filter.png").exists()
+    block = T[T.index("@@BEGIN static:lh-filter@@"):T.index("@@END static:lh-filter@@")]
+    assert "<img" not in block and "Run the cell to draw this chart" in block

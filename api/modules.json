@@ -2,8 +2,8 @@
   {
     "moduleId": "baseflow-separation",
     "title": "Splitting the Flow: Baseflow Separation",
-    "description": "Run the Lyne\u2013Hollick digital filter interactively on a SYNTHETIC hydrograph with a known baseflow \u2014 drag the \u03b1 slider to rewrite the live Python cell, compare filtered vs raw hydrographs side by side, and see why the Baseflow Index is a filter output rather than a measured groundwater fraction.",
-    "version": "0.3.0",
+    "description": "Run the Lyne\u2013Hollick digital filter interactively on a SYNTHETIC hydrograph with a known baseflow \u2014 drag \u03b1 and watch the split change against the known baseflow, then run the same filter in Python, and see why the Baseflow Index is a filter output rather than a measured groundwater fraction.",
+    "version": "0.4.0",
     "license": "CC-BY-4.0",
     "topic": "baseflow-analysis",
     "level": "intro",
@@ -54,10 +54,10 @@
     "files": [
       {
         "path": "modules/baseflow-separation/module.html",
-        "sha256": "e703349a2d579a12052ac820e865df2cbe2e8c44b10b11cbe6e782d1adf408a0"
+        "sha256": "944552d3d09e8c94d2a74dc9db01160729a5549ad57175da4011e48321eb533b"
       }
     ],
-    "content_sha256": "52235308aed2f440e955d5cf47c04fe8bb22415386fd9fe2996c97ce25d5a5a5"
+    "content_sha256": "84377023095980637d20afcb84133501e7c6edf817a8de02991660f2be8fd3a4"
   },
   {
     "moduleId": "capstone-basin-story",
@@ -360,7 +360,7 @@
     "moduleId": "reading-a-hydrograph",
     "title": "Reading a Hydrograph",
     "description": "Anatomy of a storm hydrograph \u2014 rising limb, peak, recession \u2014 with an interactive BFI explorer on a synthetic event, a curve-number storm-pair comparison showing non-linear runoff response, and a live Python cell that plots a real CAMELS-US water year (observed flow and basin precipitation) for three contrasting gauges.",
-    "version": "0.5.0",
+    "version": "0.5.1",
     "license": "CC-BY-4.0",
     "topic": "streamflow",
     "level": "intro",
@@ -411,10 +411,10 @@
     "files": [
       {
         "path": "modules/reading-a-hydrograph/module.html",
-        "sha256": "46a8eb909f0a4b6bd5ca064f62a0a8f773920935cc74c6d12590564dfb1e5159"
+        "sha256": "23a62a98af45adc89bff5573e0d004d9777d4fd3aab1d2157fcb010369cd3816"
       }
     ],
-    "content_sha256": "3617de32dfe273856d1796f71ed0c4b920e98cd40160a72e0e059003c6b6f298"
+    "content_sha256": "bad0d9417111fb8bc0e47cf6faf160a0366ebd3806920c4b7771433cc2aed712"
   },
   {
     "moduleId": "real-streamflow-data",
@@ -542,8 +542,8 @@
   {
     "moduleId": "water-cycle-in-motion",
     "title": "The Water Cycle in Motion",
-    "description": "Trace a water molecule through all six fluxes \u2014 evaporation, transpiration, condensation, precipitation, infiltration, runoff \u2014 via a Manim animation and a slider-driven cycle diagram. Compute the dew-point and dry-adiabatic lapse rates from physical constants, then use a mass-conserving bucket to see why P = ET + R + \u0394S.",
-    "version": "0.3.0",
+    "description": "Trace a water molecule through all six fluxes \u2014 evaporation, transpiration, condensation, precipitation, infiltration, runoff \u2014 in a short film and a step-by-step cycle diagram drawn in one side view. Compute the dew-point and dry-adiabatic lapse rates from physical constants, then use a mass-conserving bucket to see why P = ET + R + \u0394S.",
+    "version": "0.4.0",
     "license": "CC-BY-4.0",
     "topic": "hydrology-fundamentals",
     "level": "intro",
@@ -595,16 +595,16 @@
     "files": [
       {
         "path": "modules/water-cycle-in-motion/module.html",
-        "sha256": "9040e72d333dfc2bc58ecc77bc3f176b4ee6c9a8c66033cb5027d96b0b207589"
+        "sha256": "8772771781d2d2bb0d55b7ffd8c70cb769c31d82e8d1975a0fc9b69d9b1ff94b"
       }
     ],
-    "content_sha256": "84df2d91c3c4352fdc2cfa3ff8cb39eac8565fece11af8da18e8d2f5cf1dc272"
+    "content_sha256": "9dbba5ffad540c4bbdee581f029920475038b3c73cf39732fd509dd720d13eff"
   },
   {
     "moduleId": "watershed-runoff",
     "title": "The Watershed: Where Rain Becomes Runoff",
     "description": "Define a catchment, trace D8 flow paths across a SYNTHETIC 3-D terrain (depression-filled, drop/distance routing, stream network from flow accumulation), orbit a real basin (the Fish River, Maine, from the Copernicus GLO-30 DEM) and drop rain on it, then turn rainfall into runoff with an executable rational-method cell and an SCS curve-number cell.",
-    "version": "0.5.0",
+    "version": "0.5.1",
     "license": "CC-BY-4.0",
     "topic": "watershed-hydrology",
     "level": "intro",
@@ -656,9 +656,9 @@
     "files": [
       {
         "path": "modules/watershed-runoff/module.html",
-        "sha256": "7aa0db1fce57748df698be6e5383cd0e1b7c19d8fbad28e28bf69f713b198a3a"
+        "sha256": "1dc7fcfe70c1617c5ecec3fe23ae258e441632009f3719b1474327903b892ab6"
       }
     ],
-    "content_sha256": "b89d1ac627a0480764a0d47c2057784147636a7c4471fe522f8191ca13fac771"
+    "content_sha256": "1a664c4ffadfdcc9b91461b809ce882de78680ed5451d82c4f5dfe9c075bd4b2"
   }
 ]

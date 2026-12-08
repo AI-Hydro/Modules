@@ -3,7 +3,7 @@
     "courseId": "intro-hydro-2026",
     "title": "Introduction to Hydrology",
     "abstract": "A hands-on, animated tour through the whole hydrologic cycle \u2014 from the first flash of water vapour rising off the ocean, through precipitation, evapotranspiration and runoff generation, to a full basin characterisation at your fingertips. Ten learning modules, each showcasing a different interactive capability of the AI-Hydro learning hub, followed by a personalised certificate of completion.",
-    "version": "0.4.4",
+    "version": "0.4.8",
     "author": "Mohammad Galib, Purdue University",
     "authorAffiliation": "Purdue University",
     "authorUrl": "https://github.com/galib9690",
@@ -135,11 +135,11 @@
     "files": [
       {
         "path": "courses/intro-to-hydrology/course.json",
-        "sha256": "7b3788c18a3d1c37cb4b40459dcdee177c769236aa15ec1fd6b8684620c6345a"
+        "sha256": "1fdcf5607e94104e37185834baacf4dc5cbfdf3bec7625f7de1a6ceb78da6015"
       },
       {
         "path": "modules/baseflow-separation/module.html",
-        "sha256": "e703349a2d579a12052ac820e865df2cbe2e8c44b10b11cbe6e782d1adf408a0"
+        "sha256": "944552d3d09e8c94d2a74dc9db01160729a5549ad57175da4011e48321eb533b"
       },
       {
         "path": "modules/capstone-basin-story/module.html",
@@ -163,7 +163,7 @@
       },
       {
         "path": "modules/reading-a-hydrograph/module.html",
-        "sha256": "46a8eb909f0a4b6bd5ca064f62a0a8f773920935cc74c6d12590564dfb1e5159"
+        "sha256": "23a62a98af45adc89bff5573e0d004d9777d4fd3aab1d2157fcb010369cd3816"
       },
       {
         "path": "modules/real-streamflow-data/module.html",
@@ -175,14 +175,14 @@
       },
       {
         "path": "modules/water-cycle-in-motion/module.html",
-        "sha256": "9040e72d333dfc2bc58ecc77bc3f176b4ee6c9a8c66033cb5027d96b0b207589"
+        "sha256": "8772771781d2d2bb0d55b7ffd8c70cb769c31d82e8d1975a0fc9b69d9b1ff94b"
       },
       {
         "path": "modules/watershed-runoff/module.html",
-        "sha256": "7aa0db1fce57748df698be6e5383cd0e1b7c19d8fbad28e28bf69f713b198a3a"
+        "sha256": "1dc7fcfe70c1617c5ecec3fe23ae258e441632009f3719b1474327903b892ab6"
       }
     ],
-    "content_sha256": "0a2258721b05532024deca0664d3c7e9f4d75272614ed61512f3ebca0967b600",
+    "content_sha256": "ac47426235c57fc072285507baddb928b602421986c2c32ad1901644d09cd384",
     "updatedAt": "2026-12-08"
   }
 ]
