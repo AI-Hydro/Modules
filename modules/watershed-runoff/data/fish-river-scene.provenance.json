@@ -75,30 +75,30 @@
       "sha256": "7a2a1a2e5599de6dbb670dee42c4674de006861d3b2dba6e93406d674ee634aa"
     },
     {
-      "bytes": 42023,
+      "bytes": 41768,
       "file": "fish-river-poster.png",
-      "sha256": "223d646abbca9ce4532eafa16adaf5d9d04f3b35d10c74c15b8eb3d27b114178"
+      "sha256": "ef9caa74f22b220576753b427ffd8b95a280c951149c7d6eac2dd379e1240f20"
     },
     {
-      "bytes": 31316,
+      "bytes": 31936,
       "file": "fish-river-scene.json",
-      "sha256": "bf283d4a28cd4489c5ed71225341aed812b7084886cbaeea5e385e36fd3ddb47"
+      "sha256": "eb027a9e88617cd59369f05b4435c8b613d6535bb2a46209925f72603f9a6d60"
     }
   ],
   "parameters": {
     "block_mean_factor": 17,
     "channels": {
-      "channel_cells": 3731,
+      "channel_cells": 3208,
       "dem_cell_m": 90.0,
       "exterior": "wall above all terrain, sink at the outlet, weight 0 in accumulation",
-      "max_accumulation_cells_in_basin": 278586,
-      "outlet_accumulation_fraction_of_basin_ref": 0.9991278365328995,
-      "polylines": 49,
+      "max_accumulation_cells_in_basin": 278077,
+      "outlet_accumulation_fraction_of_basin_ref": 0.9973023461321067,
+      "polylines": 55,
       "simplify": "Douglas-Peucker, 120 m",
       "threshold_cells": 3086.41975308642,
       "threshold_km2": 25.0,
       "tool": "pysheds 0.5 (fill_pits, fill_depressions, resolve_flats, flowdir D8, accumulation)",
-      "vertices_after_simplify": 287
+      "vertices_after_simplify": 377
     },
     "components_before": 1,
     "crs": "EPSG:5070",
@@ -131,7 +131,7 @@
   },
   "schema": "hydrofigs.provenance/2",
   "script": "tools/build_scene3d.py",
-  "script_sha256": "8d6d09fc880e7852a32546a8a24142baaaefda2c396f1765c1f3d2479c422fa0",
+  "script_sha256": "8e203552cdb03170f65157c595443c1599bd8a1bb813a34b5435453cf8ca81d7",
   "synthetic": false,
   "synthetic_label": null
 }

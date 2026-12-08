@@ -179,10 +179,10 @@
       },
       {
         "path": "modules/watershed-runoff/module.html",
-        "sha256": "6266ab5ae8a74629a6404d59dd16e52238746ad065b70fb78c49a7a4448695c4"
+        "sha256": "4576d8611874592eb1edc2393451a5e8133bdaeeabccd945a6646acdb3a67728"
       }
     ],
-    "content_sha256": "7f07d3a34c006b3d5078f141531bd0a8455118b3856089d4e78d34e8b5bcf279",
-    "updatedAt": "2026-11-30"
+    "content_sha256": "c414fc72bd1e95a4663d53c4949e8cd777d4f867c1438e61c2009cee806e36c3",
+    "updatedAt": "2026-12-08"
   }
 ]

@@ -641,7 +641,7 @@
     "downloadCount": 0,
     "githubReactions": 0,
     "discussionUrl": "",
-    "updatedAt": "2026-11-24",
+    "updatedAt": "2026-12-08",
     "certification": {
       "metadata_complete": true,
       "checks_passed": [
@@ -656,9 +656,9 @@
     "files": [
       {
         "path": "modules/watershed-runoff/module.html",
-        "sha256": "6266ab5ae8a74629a6404d59dd16e52238746ad065b70fb78c49a7a4448695c4"
+        "sha256": "4576d8611874592eb1edc2393451a5e8133bdaeeabccd945a6646acdb3a67728"
       }
     ],
-    "content_sha256": "d3b501948977a9cf0ada9ffc06b15b1f18cd02874d4488228b3999563968e612"
+    "content_sha256": "e40e4e6b0312035cd6789feeddb273de7fc80a8cad23e3617f2aa0196a68e9e8"
   }
 ]
