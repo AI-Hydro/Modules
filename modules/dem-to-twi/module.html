@@ -14,7 +14,7 @@
 {
   "id": "dem-to-twi",
   "title": "The Shape of the Land: DEM to TWI",
-  "version": "0.4.2",
+  "version": "0.4.3",
   "authors": [
     {
       "name": "Mohammad Galib",
@@ -969,7 +969,7 @@ Wettest cell: TWI 14.31 at (row, col) (23, 17), with 642 cells draining through 
   </div>
   <div class="callout tip" style="margin-top:12px;">
     <span class="callout-label">Next step</span>
-    The <strong>Module 10 Capstone</strong> runs the same steps (depression filling, D8, accumulation, slope, TWI) in a Python cell on a different synthetic hillslope (24×24 cells), next to the real streamflow signatures of four CAMELS gauges. It does not use the 3-D view.
+    The <strong>Module 10 Capstone</strong> runs the same steps (depression filling, D8, accumulation, slope, TWI) in a Python cell on this same SYNTHETIC 32×32 catchment, next to the real streamflow signatures of four CAMELS gauges. It does not use the 3-D view.
   </div>
 </div>
 
@@ -1030,7 +1030,7 @@ Wettest cell: TWI 14.31 at (row, col) (23, 17), with 642 cells draining through 
 <!--  PROVENANCE                                                -->
 <!-- ══════════════════════════════════════════════════════════ -->
 <div class="provenance">
-  <div class="prov-item"><dt>Module</dt><dd>dem-to-twi · v0.4.2 · CC-BY-4.0</dd></div>
+  <div class="prov-item"><dt>Module</dt><dd>dem-to-twi · v0.4.3 · CC-BY-4.0</dd></div>
   <div class="prov-item"><dt>Authors</dt><dd>Mohammad Galib, Purdue University</dd></div>
   <div class="prov-item"><dt>SYNTHETIC data</dt><dd>The 5×5 DEM (10 m cells assumed) and the 32×32 catchment (30 m cells assumed, built by a slope-area rule with a seeded steepness factor per cell) are teaching surfaces; every TWI, direction and accumulation on this page is computed from them by the shared D8 code.</dd></div>
   <div class="prov-item"><dt>Real catchment</dt><dd>USGS 01031500 — gauge name, coordinates (45.17501, −69.3147) and area from CAMELS-US v1.2 (<code>data/camels_gauges.json</code>, sha256 in <code>data/PROVENANCE.json</code>). No TWI is drawn on the real map.</dd></div>

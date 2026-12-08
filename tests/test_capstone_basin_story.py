@@ -20,7 +20,7 @@ var G=%s,out={},tw=twiStats();
 for (var k in G){var g=G[k],st=gaugeStats(g);
   out[k]={rec:buildRecordSrc(g),sig:buildSigsSrc(g),exp:buildExportSrc(g),story:storyValues(g,st,tw),
           bfi:st.bfi,rb:st.rb,q10:st.q10,q50:st.q50,q90:st.q90,flood:st.floodDays,peak:st.peak,mean:st.meanQ,thr:st.thr95};}
-out.twi=buildTwiSrc(); out.tw=tw;
+out.twi=buildTwiSrc(); out.tw=tw; out.dem=syntheticCatchment();
 console.log(JSON.stringify(out));""" % json.dumps(blob)
     return run_node(js)
 
@@ -55,7 +55,28 @@ def test_twi_cell_equals_story_value(computed):
     mean = float(re.search(r"Mean TWI : ([0-9.]+)", out).group(1))
     assert mean == pytest.approx(computed["tw"]["mean"], abs=5e-3)
     assert computed["01013500"]["story"]["tl5-twi"] == f"{computed['tw']['mean']:.2f}"
+    t1, t2 = map(float, re.search(r"Terciles : lower ([0-9.]+) \| upper ([0-9.]+)", out).groups())
+    assert t1 == pytest.approx(computed["tw"]["t1"], abs=6e-3) and t2 == pytest.approx(computed["tw"]["t2"], abs=6e-3)
+    assert computed["01013500"]["story"]["tl5-t2"] == f"{computed['tw']['t2']:.2f}"
     assert "SYNTHETIC" in out
+
+
+def test_terrain_is_the_slope_area_catchment_not_a_formula_surface(computed):
+    """The page (JavaScript), the cell and a separate copy of the construction in tests/test_dem_to_twi.py give the same
+    32x32 surface cell by cell; the thirds hold equal numbers of cells; the outlet is the only cell on the slope floor."""
+    from test_dem_to_twi import _surface
+    cell = run_python(computed["twi"] + "\nimport json\nprint('DEM=' + json.dumps(dem))\nprint('FLOOR=%d' % int((np.array(res['tan_beta']) <= 1e-3).sum()))\n")
+    cell_dem = json.loads(re.search(r"DEM=(.*)", cell).group(1))
+    flat = lambda g: [v for row in g for v in row]
+    assert len(flat(cell_dem)) == 1024 and len(computed["dem"]) == 32
+    assert max(abs(x - y) for x, y in zip(flat(computed["dem"]), flat(cell_dem))) < 1e-9
+    assert max(abs(x - y) for x, y in zip(flat(computed["dem"]), flat(_surface()))) < 1e-9
+    assert computed["tw"]["n"] == 1023 and computed["tw"]["third"] == 341 and computed["tw"]["outlet"] == {"r": 31, "c": 16}
+    assert "(341 cells in each third" in cell and "1023 cells and the outlet" in cell
+    assert int(re.search(r"FLOOR=(\d+)", cell).group(1)) == 1              # only the outlet takes the slope floor
+    assert computed["tw"]["raised"] == 0 and "raised by depression filling (> 1 mm): 0" in cell
+    alt = json.load(open(ROOT / "modules/capstone-basin-story/static/alt.json"))["capstone-twi"]   # numbers in the figure description
+    assert f"mean of {computed['tw']['mean']:.2f}" in alt and f"starts, at {computed['tw']['t2']:.2f}" in alt and "1,023 cells" in alt
 
 
 def test_bfi_flashiness_ordering_quoted_in_quiz(computed):
