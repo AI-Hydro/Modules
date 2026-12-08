@@ -229,10 +229,10 @@
     "files": [
       {
         "path": "modules/dem-to-twi/module.html",
-        "sha256": "2393ced6f5764e7b479d4963e9cca98d227806902da92d4f52920c1f76cdba4e"
+        "sha256": "1215d3426e001f4a1c55b661faa97777ec2082ec7d34cd70fa8b32b8dc9dc7c2"
       }
     ],
-    "content_sha256": "54982dd79a059f06e1ffdd075cebe2f85076fe1b17fe535faeced60df410ff72"
+    "content_sha256": "0022080e59362ca87a43711b40465e21f3bf30b7720cb0adab830b2b2bf5e416"
   },
   {
     "moduleId": "evapotranspiration-budyko",

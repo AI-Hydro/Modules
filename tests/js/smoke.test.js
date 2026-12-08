@@ -51,4 +51,7 @@ test('dem-to-twi: calculator and class labels are populated', () => {
   const { els } = run(H.moduleText('dem-to-twi'));
   assert.ok(Number(els.liveTWI.textContent) > 0);
   assert.ok(els.pyPointSource.textContent.includes('TAN_FLOOR'));
+  assert.equal(String(els.tercN.textContent), '341');                         /* thirds by rank of the 1,023 cells without the outlet */
+  assert.ok(Number(els.tercLo.textContent) < Number(els.tercHi.textContent));
+  assert.ok(Number(els.dem3dVE.textContent) > 1 && Number(els.dem3dVE.textContent) < 4);
 });

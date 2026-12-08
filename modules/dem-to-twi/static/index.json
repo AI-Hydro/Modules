@@ -1,7 +1,7 @@
 {
   "twi-point": {
     "mode": "headless",
-    "source_sha256": "a4722852e6ad3f153136b7b2005894de274c9f8b9393b4237c9d0d806ce7e228",
+    "source_sha256": "7dbf606fe14cc36839fdc1e8cfa2f7940f6abf707ec90fd51e5f7d39b3237eb8",
     "figures": 0,
     "python": "3.13.2",
     "numpy": "2.4.6",
@@ -9,7 +9,7 @@
   },
   "twi-grid": {
     "mode": "headless",
-    "source_sha256": "5bdc1f41cbc639bd7895176415146df8e57e3ab9a9ee073c1b09aba89e9333e7",
+    "source_sha256": "9ace8e7d6cac437e23430d8d5fdbd521e57cf2e86236760c7573428a14c22e8f",
     "figures": 1,
     "python": "3.13.2",
     "numpy": "2.4.6",

@@ -151,7 +151,7 @@
       },
       {
         "path": "modules/dem-to-twi/module.html",
-        "sha256": "2393ced6f5764e7b479d4963e9cca98d227806902da92d4f52920c1f76cdba4e"
+        "sha256": "1215d3426e001f4a1c55b661faa97777ec2082ec7d34cd70fa8b32b8dc9dc7c2"
       },
       {
         "path": "modules/evapotranspiration-budyko/module.html",
@@ -182,7 +182,7 @@
         "sha256": "7aa0db1fce57748df698be6e5383cd0e1b7c19d8fbad28e28bf69f713b198a3a"
       }
     ],
-    "content_sha256": "68947ab2ec304dfc15618a2e2361a8cec17d7ceaee2f55416f79114432f25151",
+    "content_sha256": "0a2258721b05532024deca0664d3c7e9f4d75272614ed61512f3ebca0967b600",
     "updatedAt": "2026-12-08"
   }
 ]
