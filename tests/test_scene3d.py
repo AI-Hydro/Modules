@@ -307,3 +307,23 @@ def test_img_marker_allows_only_a_whitelist_of_attributes(tmp_path):
 def test_page_says_a_d8_path_is_not_a_river_length_and_gives_the_straight_line():
     assert T.count("A D8 path along a grid is not a river length.") >= 3        # drop message, q6 and q7 explanations
     assert "The straight line to the outlet is" in T
+
+
+def test_channels_end_at_the_outlet_and_nowhere_else():
+    """Every DEM-derived channel must drain to the gauge: before 2026-12-08 they all ended at the northern tip."""
+    U, cell = P["unit_m"], P["cell_m"]
+    lines = []
+    for flat in P["channels"]["lines"]:
+        x, y = flat[0], flat[1]
+        pts = [(x * U / cell, y * U / cell)]
+        for k in range(2, len(flat), 2):
+            x += flat[k]
+            y += flat[k + 1]
+            pts.append((x * U / cell, y * U / cell))
+        lines.append(pts)
+    key = lambda p: (round(p[0], 1), round(p[1], 1))
+    starts = {key(l[0]) for l in lines}
+    terminals = {key(l[-1]) for l in lines} - starts
+    assert len(terminals) == 1, terminals
+    (tc, tr), = terminals
+    assert abs(tc - (P["outlet"]["c"] + 0.5)) <= 1.5 and abs(tr - (P["outlet"]["r"] + 0.5)) <= 1.5, (terminals, P["outlet"])
