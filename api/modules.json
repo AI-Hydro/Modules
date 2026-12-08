@@ -396,7 +396,7 @@
     "downloadCount": 0,
     "githubReactions": 0,
     "discussionUrl": "",
-    "updatedAt": "2026-12-08",
+    "updatedAt": "2026-11-24",
     "certification": {
       "metadata_complete": true,
       "checks_passed": [
@@ -604,7 +604,7 @@
     "moduleId": "watershed-runoff",
     "title": "The Watershed: Where Rain Becomes Runoff",
     "description": "Define a catchment, trace D8 flow paths across a SYNTHETIC 3-D terrain (depression-filled, drop/distance routing, stream network from flow accumulation), orbit a real basin (the Fish River, Maine, from the Copernicus GLO-30 DEM) and drop rain on it, then turn rainfall into runoff with an executable rational-method cell and an SCS curve-number cell.",
-    "version": "0.5.0",
+    "version": "0.5.1",
     "license": "CC-BY-4.0",
     "topic": "watershed-hydrology",
     "level": "intro",
@@ -641,7 +641,7 @@
     "downloadCount": 0,
     "githubReactions": 0,
     "discussionUrl": "",
-    "updatedAt": "2026-11-24",
+    "updatedAt": "2026-12-08",
     "certification": {
       "metadata_complete": true,
       "checks_passed": [
@@ -656,9 +656,9 @@
     "files": [
       {
         "path": "modules/watershed-runoff/module.html",
-        "sha256": "7aa0db1fce57748df698be6e5383cd0e1b7c19d8fbad28e28bf69f713b198a3a"
+        "sha256": "1dc7fcfe70c1617c5ecec3fe23ae258e441632009f3719b1474327903b892ab6"
       }
     ],
-    "content_sha256": "b89d1ac627a0480764a0d47c2057784147636a7c4471fe522f8191ca13fac771"
+    "content_sha256": "1a664c4ffadfdcc9b91461b809ce882de78680ed5451d82c4f5dfe9c075bd4b2"
   }
 ]
