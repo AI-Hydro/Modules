@@ -411,10 +411,10 @@
     "files": [
       {
         "path": "modules/reading-a-hydrograph/module.html",
-        "sha256": "a41c6344a79528f5dae269b115e2549a9bebb0b935a23e977c4e40ff4ef347e5"
+        "sha256": "23a62a98af45adc89bff5573e0d004d9777d4fd3aab1d2157fcb010369cd3816"
       }
     ],
-    "content_sha256": "5411ad5129fae130241fdc84b3698272e9b0aa421152a8ffde624a40c9e10ebf"
+    "content_sha256": "bad0d9417111fb8bc0e47cf6faf160a0366ebd3806920c4b7771433cc2aed712"
   },
   {
     "moduleId": "real-streamflow-data",

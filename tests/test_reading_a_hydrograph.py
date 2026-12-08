@@ -122,4 +122,5 @@ def test_no_stored_matplotlib_figure_in_section6():
     assert not (sdir / "hydrograph-camels.png").exists()
     block = T[T.index("@@BEGIN static:hydrograph-camels@@"):T.index("@@END static:hydrograph-camels@@")]
     assert "<img" not in block and "Run the cell to draw this chart" in block and "BFI (LH)" in block
+    assert 'data-aihydro-cell-id="hydrograph-camels" data-language="python" data-static-figure="none"' in T
     assert "ax_q.plot(days, Q_MM" in T and 'id="realSvg"' in T      # the cell keeps its plotting code; the themed chart is in the page
