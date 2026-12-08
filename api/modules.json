@@ -396,7 +396,7 @@
     "downloadCount": 0,
     "githubReactions": 0,
     "discussionUrl": "",
-    "updatedAt": "2026-11-24",
+    "updatedAt": "2026-12-08",
     "certification": {
       "metadata_complete": true,
       "checks_passed": [
@@ -411,10 +411,10 @@
     "files": [
       {
         "path": "modules/reading-a-hydrograph/module.html",
-        "sha256": "d34ec4a0f6d76d30799a0e530f53de056c19e67584d23659f147987e05de4891"
+        "sha256": "a41c6344a79528f5dae269b115e2549a9bebb0b935a23e977c4e40ff4ef347e5"
       }
     ],
-    "content_sha256": "955edcbb63b91575642a7e6c1623e292fe696f0c4d8618c41398b79ef2044a5b"
+    "content_sha256": "5411ad5129fae130241fdc84b3698272e9b0aa421152a8ffde624a40c9e10ebf"
   },
   {
     "moduleId": "real-streamflow-data",

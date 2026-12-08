@@ -163,7 +163,7 @@
       },
       {
         "path": "modules/reading-a-hydrograph/module.html",
-        "sha256": "d34ec4a0f6d76d30799a0e530f53de056c19e67584d23659f147987e05de4891"
+        "sha256": "a41c6344a79528f5dae269b115e2549a9bebb0b935a23e977c4e40ff4ef347e5"
       },
       {
         "path": "modules/real-streamflow-data/module.html",
@@ -182,7 +182,7 @@
         "sha256": "7aa0db1fce57748df698be6e5383cd0e1b7c19d8fbad28e28bf69f713b198a3a"
       }
     ],
-    "content_sha256": "bc3545efd9f5df0dfcfdeb4b915b962e7b435476e8bd11447ceb923a0b3f3d4b",
-    "updatedAt": "2026-11-30"
+    "content_sha256": "56c1460b33725055c9bb7151886abc3d987fe0a4d77f01aa7a6f6a2c17b8ac33",
+    "updatedAt": "2026-12-08"
   }
 ]

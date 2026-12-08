@@ -1,10 +1,11 @@
 {
   "hydrograph-camels": {
     "mode": "headless",
-    "source_sha256": "df16010a2e4de896f55f9ce9dbefe5632738d5f7d89c0eb3af5463183ed703e8",
+    "source_sha256": "883831fa03ce1cc97ef6326d6796e3ee841e8ec433085bef2f0b538775ac78fd",
     "figures": 1,
     "python": "3.13.2",
     "numpy": "2.4.6",
-    "matplotlib": "3.10.8"
+    "matplotlib": "3.10.8",
+    "figure_stored": false
   }
 }

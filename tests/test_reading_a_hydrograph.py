@@ -79,8 +79,12 @@ def test_wording_and_stored_figure_rules():
                  "the peak is everything", "Damped = large / forested / dry"]:
         assert gone not in T, gone
     assert "inflection point of the recession" in T and "a choice, not a measurement" in T
-    assert "Source file" not in T and "(sha256 " not in T          # provenance sits in "Data details", not in the cell's printout
+    assert "Source file  :" not in T and "(sha256 " not in T          # provenance sits in "Data details", not in the cell's printout
     assert 'class="data-details"' in T and 'id="realSummary"' in T
+    # no cause is asserted for the gap to the CAMELS baseflow index: one water year cannot test it
+    for gone in ["The two differ because", "differs: period and implementation", "the rain that fell on that basin", "data/PROVENANCE.json"]:
+        assert gone not in T, gone
+    assert "can both move the index" in T and "One possible reason, not tested here" in T and "Daymet's estimate" in T
     # the stored figure is not cut by the preview's 320 px output cap
     assert ".aihydro-cell .aihydro-output:has(.aihydro-static-figure) { max-height:none; }" in T
 
@@ -109,3 +113,13 @@ console.log(JSON.stringify(out));""" % json.dumps(blob)
         assert int(m.group(1)) == round(o["totalP"]) and int(m.group(2)) == round(o["totalQ"])
         assert float(m.group(3)) == pytest.approx(o["ratio"], abs=6e-4)
         assert o["months"] == ["Oct", "Nov", "Dec", "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep"] and o["wy"] == 1997
+
+
+def test_no_stored_matplotlib_figure_in_section6():
+    """Owner decision 2026-12-08: the themed chart is the only figure before Run; the cell still plots when run."""
+    from helpers import ROOT
+    sdir = ROOT / "modules" / "reading-a-hydrograph" / "static"
+    assert not (sdir / "hydrograph-camels.png").exists()
+    block = T[T.index("@@BEGIN static:hydrograph-camels@@"):T.index("@@END static:hydrograph-camels@@")]
+    assert "<img" not in block and "Run the cell to draw this chart" in block and "BFI (LH)" in block
+    assert "ax_q.plot(days, Q_MM" in T and 'id="realSvg"' in T      # the cell keeps its plotting code; the themed chart is in the page

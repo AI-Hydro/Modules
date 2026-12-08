@@ -4,5 +4,6 @@ Mean Q       : 17.106 m3/s  (1.922 mm/day over 769.05 km2)
 Peak Q       : 248.62 m3/s  (27.93 mm/day) on 1996-12-03
 Total P      : 1215 mm   Total Q: 701 mm   Q/P = 0.578
 BFI (LH)     : 0.394   this water year only
-BFI (CAMELS) : 0.445   20-year CAMELS signature (differs: period and implementation)
+BFI (CAMELS) : 0.445   CAMELS value for 1989-2009 (another period; filter settings can differ too)
 USGS flags   : 253 days approved, 112 approved as estimates, 0 missing
+Run the cell to draw this chart with your own Python: the same water year, computed by the code above.
