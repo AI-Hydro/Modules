@@ -51,8 +51,8 @@ SPECIAL = {
     ),
     ("water-cycle-in-motion", "water-cycle-film"): (
         "manim",
-        "Final frame of the animation, rendered with Manim (stored image).\n"
-        "Run the cell in AI-Hydro to render the full ~15 s video (requires Manim in the kernel).",
+        "Last frame of the film (stored picture).\n"
+        "Run the cell to render the full animation, about 15 seconds. It needs the Python package Manim.",
     ),
 }
 
