@@ -24,8 +24,8 @@ test('baseflow: the compare divider is a keyboard slider that moves the wipe', (
   const { els } = run(H.moduleText('baseflow-separation'));
   assert.equal(els.cmpHandle.getAttribute('role'), 'slider');
   els.cmpHandle.dispatch('keydown', { key: 'ArrowLeft', preventDefault() {} });
-  assert.equal(els.cmpHandle.getAttribute('aria-valuenow'), '45');
-  assert.equal(els.cmpDivider.style.left, '45.0%');
+  assert.equal(els.cmpHandle.getAttribute('aria-valuenow'), '20');      /* starts at 25 */
+  assert.equal(els.cmpDivider.style.left, '20.0%');
 });
 
 test('dem-to-twi: the point calculator rewrites its source and the compare divider works from the keyboard', () => {

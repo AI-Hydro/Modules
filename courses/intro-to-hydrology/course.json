@@ -80,7 +80,7 @@
 			"id": "baseflow-separation",
 			"path": "../../modules/baseflow-separation/module.html",
 			"title": "Splitting the Flow: Baseflow Separation",
-			"abstract": "Run the Lyne–Hollick digital filter, drag the alpha slider to rewrite the live Python cell in real time, and interpret the Baseflow Index.",
+			"abstract": "Run the Lyne–Hollick digital filter, drag alpha and watch the hydrograph split, and interpret the Baseflow Index.",
 			"estimatedMinutes": 40,
 			"prerequisites": ["reading-a-hydrograph"],
 			"downloadUrl": "https://raw.githubusercontent.com/AI-Hydro/Modules/main/modules/baseflow-separation/module.html"

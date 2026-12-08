@@ -1,7 +1,7 @@
 {
   "lh-filter": {
     "mode": "headless",
-    "source_sha256": "5420be3a4e0fc98f7457eb92067ae544f904581a9d261a70a0cfe43a826b0c24",
+    "source_sha256": "e2f211f138a45cd49e22345375aaeb14aaed7b4c8f91bc6a3c2d398233f4af76",
     "figures": 1,
     "python": "3.13.2",
     "numpy": "2.4.6",

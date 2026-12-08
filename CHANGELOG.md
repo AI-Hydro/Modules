@@ -14,6 +14,7 @@ Course audit of 2026-12-08 and the owner's rules of the same day (light theme fi
 - **Checkpoint item 3:** the distractor "A steep mountain catchment dominated by snowmelt" is replaced by "A small, steep catchment on thin soils over solid rock". A smooth seasonal snowmelt hydrograph is classed largely as baseflow by this filter, so the old option was defensible as a right answer. The correct option and its position are unchanged.
 - Wording for students: no `aihydro.rewriteCell`, "Run the kernel", "pure DOM" or file names; "α lower" names the slider's range instead of "α → 0"; the checkpoint is introduced as a practice quiz.
 - `scripts/render_static_outputs.py`: a cell marked `data-static-figure="none"` stores its text but no figure (it is still run when outputs are rendered). CONTRIBUTING.md says when to use it.
+- After review (2026-12-08): the marketplace description and the course page no longer talk about rewriting the live cell; the cell's printed lines are shorter and the stored text wraps, so nothing is cut off at 480 px; the wipe opens at 25 % so most of the chart shows the separation.
 - Tests: wording pins, the wipe's class, no stored figure, the live chart is drawn on load and after a slider move.
 
 ### Course intro-to-hydrology 0.4.3 → 0.4.4

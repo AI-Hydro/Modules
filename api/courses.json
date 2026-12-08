@@ -135,11 +135,11 @@
     "files": [
       {
         "path": "courses/intro-to-hydrology/course.json",
-        "sha256": "7b3788c18a3d1c37cb4b40459dcdee177c769236aa15ec1fd6b8684620c6345a"
+        "sha256": "57c6b47c8d601532d79e4a71121b122531a2fe1e7a8bb7fe25ab5092168cf81f"
       },
       {
         "path": "modules/baseflow-separation/module.html",
-        "sha256": "51cc42d72729db4fa6af7776808c64923f19e55fd13cb5f7e025b0c246eaae02"
+        "sha256": "944552d3d09e8c94d2a74dc9db01160729a5549ad57175da4011e48321eb533b"
       },
       {
         "path": "modules/capstone-basin-story/module.html",
@@ -182,7 +182,7 @@
         "sha256": "7aa0db1fce57748df698be6e5383cd0e1b7c19d8fbad28e28bf69f713b198a3a"
       }
     ],
-    "content_sha256": "1f815505efade3163c9e1cf217b881feb53a5848f84b0026fb300d249d2418b5",
+    "content_sha256": "b92225dd7cf9ffb9e3645f2354c6c9d75e3f5468f216fef42eff13299ffa99d0",
     "updatedAt": "2026-12-08"
   }
 ]

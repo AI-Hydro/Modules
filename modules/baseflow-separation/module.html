@@ -194,6 +194,8 @@ input[type=range] { width:100%; accent-color:var(--hy-accent); height:4px; borde
 .sw-quick { background:repeating-linear-gradient(45deg, var(--hy-link-soft) 0 3px, var(--c-quick) 3px 4.5px); }
 .sw-total { height:0; border:0; border-top:3px solid var(--c-total); border-radius:0; }
 .sw-true { height:0; border:0; border-top:3px dotted var(--hy-fg-muted); border-radius:0; }
+/* stored text wraps on a narrow panel instead of being cut off */
+.aihydro-cell .aihydro-stdout { white-space:pre-wrap; overflow-wrap:anywhere; }
 .aihydro-static-note { font-family:'Poppins',sans-serif; font-size:11px; color:var(--hy-fg-muted); margin-bottom:8px; }
 .control-box { background:var(--hy-inset); border:1px solid var(--hy-border); border-radius:16px; padding:18px; margin-bottom:8px; }
 .bfi-head { display:flex; justify-content:space-between; align-items:baseline; gap:12px; font-family:'Poppins',sans-serif; font-size:12px; font-weight:600; color:var(--hy-fg); text-transform:uppercase; letter-spacing:0.05em; margin-top:16px; }
@@ -550,7 +552,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
   <p>
     Move the slider. The chart is redrawn at once by the filter of section 2: the green area is what it calls baseflow, the hatched area what it calls quickflow.
     Because this series is made by a formula, its <strong>true baseflow</strong> is known and is drawn as a dotted line; on a real gauge there is no such line to compare with.
-    Drag the round handle on the chart to wipe between the total flow and its separation.
+    The chart opens with the divider near the left; drag the round handle to wipe between the total flow (left of it) and its separation (right of it).
   </p>
 
   <div class="control-box">
@@ -671,13 +673,13 @@ ax.legend(frameon=False, fontsize=10)
 plt.tight_layout()
 
 print(f"α = {alpha:.3f}")
-print(f"BFI (filter)   = {BFI:.4f}  ({BFI*100:.1f}% of flow classed as baseflow)")
-print(f"BFI (true)     = {BFI_true:.4f}  (known only because this series is synthetic)")
-print(f"Mean Q = {Q.mean():.2f}  |  Mean base = {base.mean():.2f}  (synthetic units)")</pre>
+print(f"BFI (filter)   = {BFI:.4f}  ({BFI*100:.1f}% baseflow)")
+print(f"BFI (true)     = {BFI_true:.4f}  (known: synthetic)")
+print(f"Mean Q = {Q.mean():.2f}  |  Mean base = {base.mean():.2f}")</pre>
     <div class="aihydro-output" aria-live="polite"><!--@@BEGIN static:lh-filter@@--><div class="aihydro-static" data-static-output="prerendered"><div class="aihydro-static-note">Pre-rendered output with the default settings. Run the cell in AI-Hydro to recompute it.</div><pre class="aihydro-stdout">α = 0.925
-BFI (filter)   = 0.7419  (74.2% of flow classed as baseflow)
-BFI (true)     = 0.7515  (known only because this series is synthetic)
-Mean Q = 2.66  |  Mean base = 1.97  (synthetic units)
+BFI (filter)   = 0.7419  (74.2% baseflow)
+BFI (true)     = 0.7515  (known: synthetic)
+Mean Q = 2.66  |  Mean base = 1.97
 Run the cell to draw this chart with your own Python, computed by the code above.</pre></div><!--@@END static:lh-filter@@--></div>
   </div>
 
@@ -1352,7 +1354,7 @@ function baseflowIndex(Q, base) {
 
     var dragging = false;
 
-    var cmpPct = 50, cmpSlider = null;
+    var cmpPct = 25, cmpSlider = null;
     function setPos (frac) {
       frac = Math.max(0.05, Math.min(0.95, frac));
       cmpPct = Math.round(frac * 100);
@@ -1369,7 +1371,7 @@ function baseflowIndex(Q, base) {
       get: function () { return cmpPct; }, set: function (v) { setPos(v / 100); },
       text: function (v) { return v + ' percent across: left of the divider total flow only, right of it baseflow and quickflow separated'; }
     });
-    setPos(0.5);
+    setPos(0.25);                                  /* most of the chart opens on the separated side */
 
     function onMove (cx) {
       var rect = wrap.getBoundingClientRect();
