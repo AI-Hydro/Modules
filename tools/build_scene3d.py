@@ -265,10 +265,29 @@ def derive_channels(dem30, x0, y0, gauge_xy, basin_km2):
     out_rc = (int(er[k]), int(ec[k]))
     lab, _ = ndimage.label(valid, structure=np.ones((3, 3), int))
     valid = lab == lab[out_rc]
+    # One ring of exterior cells all round, and a sink corridor from the outlet to the edge of the array (below).
+    # Before 2026-12-08 the sink was a few low cells beside the outlet with wall all around them: pysheds filled
+    # them as a pit, and the only real exit was where the basin touched row 0 of the array, so the whole network
+    # drained to the northern tip of the basin instead of to the gauge.
+    b = np.pad(b, 1, constant_values=np.nan)
+    valid = np.pad(valid, 1, constant_values=False)
+    out_rc = (out_rc[0] + 1, out_rc[1] + 1)
+    x0, y0 = x0 - CHANNEL_CELL_M, y0 + CHANNEL_CELL_M
     zlo, zhi = float(np.nanmin(np.where(valid, b, np.nan))), float(np.nanmax(np.where(valid, b, np.nan)))
     arr = np.where(valid, b, zhi + 1000.0).astype("float64")
     sink = np.zeros_like(valid)
     sink[max(out_rc[0] - 1, 0):out_rc[0] + 2, max(out_rc[1] - 1, 0):out_rc[1] + 2] = True
+    # corridor: the straight run of exterior cells from the outlet to the nearest array edge it can reach without
+    # crossing terrain, so the depression filling has a way out at the outlet and nowhere else
+    rays = {"W": (slice(out_rc[0] - 1, out_rc[0] + 2), slice(0, out_rc[1])),
+            "E": (slice(out_rc[0] - 1, out_rc[0] + 2), slice(out_rc[1] + 1, None)),
+            "N": (slice(0, out_rc[0]), slice(out_rc[1] - 1, out_rc[1] + 2)),
+            "S": (slice(out_rc[0] + 1, None), slice(out_rc[1] - 1, out_rc[1] + 2))}
+    free = {k: v for k, v in rays.items() if not valid[v].any()}
+    if not free:
+        raise SystemExit("no straight exterior corridor from the outlet to the array edge")
+    side = min(free, key=lambda k: valid[free[k]].size)
+    sink[free[side]] = True
     arr[sink & ~valid] = zlo - 100.0
     vf = ViewFinder(affine=Affine(CHANNEL_CELL_M, 0, x0, 0, -CHANNEL_CELL_M, y0), shape=arr.shape, nodata=nodata,
                     crs=pyproj.CRS.from_epsg(5070))
@@ -282,6 +301,7 @@ def derive_channels(dem30, x0, y0, gauge_xy, basin_km2):
     wts = Raster(valid.astype("float64"), vf)
     acc = np.asarray(grid.accumulation(fdir, weights=wts, dirmap=dirmap))
     fd = np.asarray(fdir)
+    infl = np.asarray(inflated)
     thr = CHANNEL_THRESHOLD_KM2 * 1e6 / (CHANNEL_CELL_M ** 2)
     chan = (acc >= thr) & valid
     offs = {64: (-1, 0), 128: (-1, 1), 1: (0, 1), 2: (1, 1), 4: (1, 0), 8: (1, -1), 16: (0, -1), 32: (-1, -1)}
@@ -294,6 +314,8 @@ def derive_channels(dem30, x0, y0, gauge_xy, basin_km2):
             continue
         ni, nj = i + o[0], j + o[1]
         if 0 <= ni < R and 0 <= nj < C and chan[ni, nj]:
+            if not infl[i, j] > infl[ni, nj]:
+                raise SystemExit(f"channel step {(int(i), int(j))} -> {(int(ni), int(nj))} is not downhill on the filled surface")
             ds[(int(i), int(j))] = (int(ni), int(nj))
             indeg[(ni, nj)] = indeg.get((int(ni), int(nj)), 0) + 1
     cells = sorted((int(i), int(j)) for i, j in zip(*np.nonzero(chan)))
@@ -310,7 +332,11 @@ def derive_channels(dem30, x0, y0, gauge_xy, basin_km2):
                 break
         if len(path) >= 2:
             lines.append([(x0 + (j + 0.5) * CHANNEL_CELL_M, y0 - (i + 0.5) * CHANNEL_CELL_M) for i, j in path])
-    # the cell that drains to the sink (the outlet of the basin) holds the largest accumulation of all terrain cells
+    # the cell that drains to the sink (the outlet of the basin) holds the largest accumulation of all terrain cells,
+    # and it must be at the outlet: refuse a network that drains anywhere else
+    top = np.unravel_index(int(np.argmax(np.where(valid, acc, -1.0))), acc.shape)
+    if max(abs(int(top[0]) - out_rc[0]), abs(int(top[1]) - out_rc[1])) > 2:
+        raise SystemExit(f"channels drain to cell {tuple(int(v) for v in top)}, not to the outlet {out_rc}")
     out_frac = float(acc[valid].max()) * CHANNEL_CELL_M ** 2 / 1e6 / basin_km2
     return lines, int(chan.sum()), float(thr), int(acc[valid].max()), out_frac
 
@@ -486,7 +512,8 @@ def build(evidence: Path):
                 "citation": man["citation"], "doi": "10.5270/ESA-c5d3d65"},
     }
     rows_v, cols_v = np.nonzero(valid)
-    where_outlet = compass(outlet[1] - cols_v.mean(), -(outlet[0] - rows_v.mean()))   # rows grow southward
+    # where the outlet lies on the map, measured from the centre of the grid (rows grow southward)
+    where_outlet = compass(outlet[1] - (C - 1) / 2.0, -(outlet[0] - (R - 1) / 2.0))
     png, (pw, ph) = render_poster(zq, cell, outline_m, chan_m, gx0, gy0, VERT_EXAG, CHANNEL_THRESHOLD_KM2, conv)
     relief_m = zmax - zmin
     attrs = {

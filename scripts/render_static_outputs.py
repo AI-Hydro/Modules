@@ -56,6 +56,11 @@ SPECIAL = {
     ),
 }
 
+# A cell whose markup carries data-static-figure="none" stores no figure: the page already draws a themed chart of
+# the same data, and a second, stored matplotlib picture of it would only repeat it (owner decision 2026-12-08).
+# The cell is still run here, so its stored text is real and a broken cell fails the render; this note is appended.
+NO_FIGURE_NOTE = "Run the cell to draw this chart with your own Python, computed by the code above."
+
 RUNNER = r'''
 import sys, os
 import matplotlib
@@ -89,7 +94,7 @@ def cells_of(mod: str) -> list[dict]:
         pid = re.search(r'id="([^"]+)"', pre[1])
         static = html.unescape(re.sub(r"<!--.*?-->", "", pre[2], flags=re.S))
         source = scripted.get(pid[1]) if pid and scripted.get(pid[1]) else static
-        out.append({"id": cid, "source": source})
+        out.append({"id": cid, "source": source, "no_figure": 'data-static-figure="none"' in m["attrs"]})
     return out
 
 
@@ -169,13 +174,18 @@ def process(mod: str, check: bool) -> list[str]:
             new_index[cid] = {"mode": "manim-last-frame", "source_sha256": key_digest}
             continue
         stdout, figs = run_cell(cell["source"])
-        (sdir / f"{cid}.txt").write_text(stdout if stdout.strip() else "(no printed output)\n", encoding="utf-8")
+        text = stdout if stdout.strip() else "(no printed output)\n"
+        if cell["no_figure"]:
+            text = text.rstrip("\n") + "\n" + NO_FIGURE_NOTE + "\n"
+        (sdir / f"{cid}.txt").write_text(text, encoding="utf-8")
         png_path = sdir / f"{cid}.png"
-        if figs:
+        if figs and not cell["no_figure"]:
             png_path.write_bytes(quantise(figs[0]))
         elif png_path.exists():
             png_path.unlink()
         new_index[cid] = {"mode": "headless", "source_sha256": digest, "figures": len(figs), **versions()}
+        if cell["no_figure"]:
+            new_index[cid]["figure_stored"] = False
         if len(figs) > 1:
             print(f"warning: {mod}/{cid} made {len(figs)} figures; only the first is stored")
     if not check:

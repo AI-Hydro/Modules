@@ -12,7 +12,7 @@
 {
   "id": "reading-a-hydrograph",
   "title": "Reading a Hydrograph",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "authors": [
     {
       "name": "Mohammad Galib",
@@ -186,6 +186,10 @@ a:hover { border-bottom-color:var(--hy-link); }
 /* ── Plot ────────────────────────────────────────────── */
 .plot-wrap { background:var(--hy-inset); border:1px solid var(--hy-border); border-radius:18px; padding:16px; position:relative; }
 .plot-wrap svg { display:block; width:100%; height:auto; }
+/* The stored figure of a cell is shown whole: the preview caps a cell's output at 320 px with a scroll bar,
+   which would hide the chart until the cell is run. Long lines still scroll sideways inside the box, and the
+   text-only output of a live run keeps the cap. */
+.aihydro-cell .aihydro-output:has(.aihydro-static-figure) { max-height:none; }
 .plot-tooltip {
   position:absolute; pointer-events:none; background:var(--hy-tip-bg);
   border:1px solid var(--hy-tip-border); border-radius:10px; padding:8px 12px;
@@ -194,6 +198,15 @@ a:hover { border-bottom-color:var(--hy-link); }
   white-space:nowrap; box-shadow:var(--hy-shadow); z-index:10;
 }
 .plot-tooltip.show { opacity:1; }
+.real-summary { display:grid; grid-template-columns:repeat(auto-fit,minmax(250px,1fr)); gap:10px 14px; margin:16px 0 10px; }
+.real-summary > div { background:var(--hy-inset); border:1px solid var(--hy-border); border-radius:14px; padding:12px 14px; }
+.real-summary dt { font-family:'Poppins',sans-serif; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; color:var(--hy-fg-muted); margin-bottom:4px; }
+.real-summary dd { font-size:14px; color:var(--hy-fg); margin:0; line-height:1.5; }
+.real-summary dd b { font-family:'JetBrains Mono',monospace; color:var(--hy-heading); font-weight:700; }
+.data-details { margin:6px 0 16px; font-size:13px; color:var(--hy-fg-muted); }
+.data-details summary { cursor:pointer; font-family:'Poppins',sans-serif; font-weight:600; color:var(--hy-link); padding:4px 0; }
+.data-details div { margin-top:8px; padding:12px 14px; border:1px solid var(--hy-border); border-radius:12px; background:var(--hy-inset); line-height:1.6; overflow-wrap:anywhere; }
+.data-details code { font-size:12px; }
 .legend { display:flex; flex-wrap:wrap; gap:14px; margin-top:10px; font-size:12px; }
 .legend-item { display:flex; align-items:center; gap:6px; color:var(--hy-fg-muted); }
 .legend-swatch { width:14px; height:3px; border-radius:2px; }
@@ -572,37 +585,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 
   <div class="scrolly">
     <div class="scrolly-sticky">
-      <svg id="introSvg" viewBox="0 0 400 240" role="img" aria-label="Annotated hydrograph silhouette; the label at the top names the limb described by the step you are reading">
-        <defs>
-          <linearGradient id="introFill" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="var(--hy-accent)" stop-opacity="0.35"/>
-            <stop offset="100%" stop-color="var(--hy-accent)" stop-opacity="0"/>
-          </linearGradient>
-        </defs>
-        <!-- axis -->
-        <line x1="40" y1="200" x2="380" y2="200" stroke="var(--hy-axis)" stroke-width="1"/>
-        <line x1="40" y1="20"  x2="40"  y2="200" stroke="var(--hy-axis)" stroke-width="1"/>
-        <text x="210" y="222" text-anchor="middle" font-family="Poppins,sans-serif" font-size="10" fill="var(--muted)">time →</text>
-        <text x="14" y="110" font-family="Poppins,sans-serif" font-size="10" fill="var(--muted)" transform="rotate(-90 14 110)">discharge Q →</text>
-        <!-- hydrograph curve -->
-        <path id="introCurve" d="M40,180 L120,180 C150,180 165,90 180,55 C200,30 215,30 230,55 C260,110 290,150 380,178"
-              fill="url(#introFill)" stroke="var(--hy-series-1)" stroke-width="2.5"/>
-        <!-- segment overlays (shown by active step) -->
-        <path id="introRising" d="M120,180 C150,180 165,90 180,55"
-              fill="none" stroke="var(--rising)" stroke-width="3.5" stroke-linecap="round" opacity="0"/>
-        <circle id="introPeak" cx="205" cy="40" r="6" fill="var(--peak)" stroke="var(--hy-bg)" stroke-width="1.5" opacity="0"/>
-        <path id="introFalling" d="M230,55 C260,110 290,150 380,178"
-              fill="none" stroke="var(--falling)" stroke-width="3.5" stroke-linecap="round" opacity="0"/>
-        <!-- annotations -->
-        <text id="introLabel" x="210" y="14" text-anchor="middle" font-family="Poppins,sans-serif" font-size="13" fill="var(--text)" font-weight="600">Hydrograph</text>
-        <!-- rainfall pulses -->
-        <g opacity="0.8">
-          <rect x="80"  y="20" width="3" height="14" fill="var(--hy-rain)" fill-opacity="0.6"/>
-          <rect x="90"  y="20" width="3" height="22" fill="var(--hy-rain)" fill-opacity="0.8"/>
-          <rect x="100" y="20" width="3" height="18" fill="var(--hy-rain)" fill-opacity="0.7"/>
-        </g>
-        <text x="92" y="50" text-anchor="middle" font-family="Poppins,sans-serif" font-size="9" fill="var(--muted)">rainfall pulse</text>
-      </svg>
+      <svg id="introSvg" viewBox="0 0 400 250" role="img" aria-label="Hydrograph of the synthetic storm event used in this lesson, with the rain drawn as bars hanging from the top over the hours it fell; the label at the top names the limb described by the step you are reading"></svg>
     </div>
 
     <div class="scrolly-steps">
@@ -612,7 +595,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
       </div>
       <div class="scrolly-step" data-step="peak">
         <h3>Step 2 · Peak</h3>
-        <p>The flow tops out at the <strong>peak discharge</strong> — the largest instantaneous flow during the event. <em>Lag time</em> is the delay between the rainfall centroid and this peak. For flood design, the peak is everything.</p>
+        <p>The flow tops out at the <strong>peak discharge</strong> — the largest instantaneous flow during the event. <em>Lag time</em> is the delay between the rainfall centroid and this peak. The peak sizes a culvert or a bridge opening; a reservoir or a detention basin also depends on the volume under the curve.</p>
       </div>
       <div class="scrolly-step" data-step="falling">
         <h3>Step 3 · Falling limb (recession)</h3>
@@ -623,8 +606,9 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 
   <div class="callout">
     <span class="callout-label">Why this matters</span>
-    The shape encodes catchment memory. Flashy = small / impervious / wet. Damped = large / forested / dry.
-    It's the entry skill for flood forecasting, recession analysis, and model calibration.
+    The shape carries the catchment's memory. A flashy response, quick up and quick down, points to a small, steep or paved catchment, or to soils that were already wet.
+    A damped response points to a large catchment or to one with plenty of storage: deep soils, lakes, permeable rock.
+    Reading that shape is the first skill of flood forecasting, recession analysis and model calibration.
   </div>
 </div>
 
@@ -634,24 +618,28 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 <div id="sec-anatomy" class="wide card" data-aihydro-editable="prose">
   <h2>2 · Anatomy of a single storm event</h2>
   <p>
-    A 96-hour <strong>SYNTHETIC</strong> event (an illustration, not a gauge record): a 4-hour pulse drives a gamma-shaped response. Hover for hourly values.
-    The dashed line is a <em>straight-line baseflow separation</em> (event start → recession inflection).
+    A 96-hour <strong>SYNTHETIC</strong> event (an illustration, not a gauge record): four hours of rain (hours 4 to 8, the bars hanging from the top, scale on the right) drive a smooth, gamma-shaped response. The bracket above the plot is the <em>lag</em> of Step 2. Hover for hourly values.
+    The dashed line is a <em>straight-line baseflow separation</em>. It starts at the first hour of rain and runs to the
+    <strong>inflection point of the recession</strong>, the hour the falling limb stops steepening, which is taken by convention as the end of direct runoff.
+    Flow above the line is counted as quickflow; flow below it, and all flow before the rain and after the inflection, as baseflow.
+    So this convention counts the whole slow tail after the inflection as baseflow, while the filter of section 3 splits that tail differently.
+    It is one of several graphical conventions, and a different one would move the line: the split is a choice, not a measurement.
   </p>
   <div class="toggle-row">
     <button id="toggleBase" class="toggle-btn on" type="button">Baseflow line: ON</button>
     <button id="toggleMarkers" class="toggle-btn on" type="button">Limb markers: ON</button>
   </div>
   <div class="plot-wrap">
-    <svg id="anatomySvg" viewBox="0 0 720 320" role="img" aria-label="Plot of a synthetic 96-hour storm hydrograph: discharge rises after a 4-hour rainfall pulse, peaks, then recedes. Use the probe number below the plot to read the discharge at any hour."></svg>
+    <svg id="anatomySvg" viewBox="0 0 720 372" role="img" aria-label="Plot of a synthetic 96-hour storm hydrograph: discharge rises after a 4-hour rainfall pulse, peaks, then recedes smoothly back towards its starting value. The rain is drawn as bars hanging from the top axis over the hours it fell, with its own scale in millimetres per hour, and a bracket marks the lag from the centre of the rain to the peak. A dashed straight line from the start of the rise to the inflection point of the recession separates quickflow (above the line) from baseflow (below it); the line never rises above the hydrograph. Use the probe number below the plot to read the discharge at any hour."></svg>
     <div id="anatomyTip" class="plot-tooltip"></div>
   </div>
   <div class="legend">
     <div class="legend-item"><div class="legend-swatch" style="background:var(--hy-series-1);"></div>Discharge Q(t)</div>
     <div class="legend-item"><div class="legend-swatch" style="background:var(--base);"></div>Straight-line baseflow</div>
     <div class="legend-item"><div class="legend-swatch" style="background:var(--rising);"></div>Rising limb</div>
-    <div class="legend-item"><div class="legend-swatch" style="background:var(--peak);box-width:14px;"></div>Peak</div>
+    <div class="legend-item"><div class="legend-swatch" style="background:var(--peak);"></div>Peak</div>
     <div class="legend-item"><div class="legend-swatch" style="background:var(--falling);"></div>Falling limb</div>
-    <div class="legend-item"><div class="legend-swatch" style="background:var(--hy-rain);"></div>Rainfall</div>
+    <div class="legend-item"><div class="legend-swatch" style="background:var(--hy-rain);"></div><span id="anatomyRainLegend">Rainfall (bars from the top, mm/h)</span></div>
   </div>
   <p style="margin-top:14px;font-size:14px;">
     Probe by dragging, or focus the number and use the arrow keys:
@@ -694,7 +682,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
     <h2>Filtered baseflow</h2>
     <p style="font-size:13px;color:var(--muted);">Drag the slider — both lines update live. The filter acts on the SYNTHETIC 96-hour event (hourly time step).</p>
     <div class="plot-wrap">
-      <svg id="bfiSvg" viewBox="0 0 600 280" role="img" aria-label="Total discharge, filtered baseflow (dashed) and quickflow (hatched) for the synthetic 96-hour event"></svg>
+      <svg id="bfiSvg" viewBox="0 0 600 320" role="img" aria-label="Total discharge, filtered baseflow (dashed) and quickflow (hatched) for the synthetic 96-hour event"></svg>
     </div>
     <div class="legend">
       <div class="legend-item"><div class="legend-swatch" style="background:var(--hy-series-1);"></div>Total discharge</div>
@@ -728,14 +716,14 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
   <div class="grid2" style="margin:18px 0 0;">
     <div class="plot-wrap">
       <h3 style="margin-bottom:10px;">Small storm (25 mm)</h3>
-      <svg id="smallSvg" viewBox="0 0 360 220" role="img" aria-label="Hydrograph for the 25 millimetre storm"></svg>
+      <svg id="smallSvg" viewBox="0 0 360 250" role="img" aria-label="Hydrograph for the 25 millimetre storm"></svg>
       <div id="smallStats" style="margin-top:8px;font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--cyan);">
         Peak: <span id="smallPeak">—</span> m³/s · Quickflow volume: <span id="smallVol">—</span> m³ · Runoff: <span id="smallC">—</span>
       </div>
     </div>
     <div class="plot-wrap">
       <h3 style="margin-bottom:10px;">Large storm (<span id="largeMM">20</span> mm)</h3>
-      <svg id="largeSvg" viewBox="0 0 360 220" role="img" aria-label="Hydrograph for the larger storm set by the rainfall multiplier"></svg>
+      <svg id="largeSvg" viewBox="0 0 360 250" role="img" aria-label="Hydrograph for the larger storm set by the rainfall multiplier"></svg>
       <div id="largeStats" style="margin-top:8px;font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--cyan);">
         Peak: <span id="largePeak">—</span> m³/s · Quickflow volume: <span id="largeVol">—</span> m³ · Runoff: <span id="largeC">—</span>
       </div>
@@ -768,20 +756,14 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 <div id="sec-python" class="wide card" data-aihydro-editable="prose">
   <h2>6 · Pull it together with real data</h2>
   <p>
-    Pick a gauge. The cell below holds <strong>real observations</strong> from CAMELS-US v1.2 (Newman et al., 2015; Addor et al., 2017):
-    one water year of USGS daily-mean discharge plus the Daymet basin-mean precipitation for the same days, so the rain you see is the rain that fell.
-    It overlays the Lyne–Hollick baseflow and compares it with the CAMELS-reported BFI. No numbers are synthesised or fetched.
-    <strong>The source regenerates each time you change the gauge.</strong>
+    Pick a gauge. The chart shows <strong>real observations</strong> from CAMELS-US v1.2 (Newman et al., 2015; Addor et al., 2017):
+    one water year of USGS daily-mean discharge and the Daymet basin-mean precipitation for the same days, so the bars are Daymet's estimate of the precipitation on that basin for the days of the flow record.
+    Discharge is divided by the basin area, which puts it in <strong>mm/day, the same unit as the rain</strong>, so the two can be compared directly.
+    The dashed line is the Lyne–Hollick baseflow of section 3. Nothing here is synthesised or fetched.
   </p>
-  <div class="callout agent">
-    <span class="callout-label">AI-Hydro agent action</span>
-    For a longer record or another gauge: in chat, ask
-    <em>"Fetch streamflow for gauge 14305500 and compute the Lyne–Hollick BFI."</em>
-    The agent runs <code>fetch_streamflow_data</code> and <code>extract_hydrological_signatures</code>.
-  </div>
 
   <div style="margin:12px 0;">
-    <label for="gaugeSelect" style="display:block;font-family:'Poppins',sans-serif;font-size:12px;font-weight:600;color:var(--sub);text-transform:uppercase;letter-spacing:0.05em;margin-bottom:6px;">Gauge profile</label>
+    <label for="gaugeSelect" style="display:block;font-family:'Poppins',sans-serif;font-size:12px;font-weight:600;color:var(--sub);text-transform:uppercase;letter-spacing:0.05em;margin-bottom:6px;">Gauge</label>
     <select id="gaugeSelect">
       <option value="14305500">14305500 · Siletz River at Siletz, OR</option>
       <option value="01031500" selected>01031500 · Piscataquis River near Dover-Foxcroft, ME</option>
@@ -790,22 +772,54 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
     <p id="gaugeFacts" style="font-size:13px;color:var(--muted);margin-top:8px;">—</p>
   </div>
 
-  <div class="aihydro-cell" data-aihydro-cell-id="hydrograph-camels" data-language="python">
+  <div class="plot-wrap" id="realWrap">
+    <svg id="realSvg" viewBox="0 0 900 420" role="img" aria-labelledby="realCaption"></svg>
+    <div id="realTip" class="plot-tooltip"></div>
+  </div>
+  <div class="legend">
+    <div class="legend-item"><div class="legend-swatch" style="background:var(--hy-series-1);"></div>Observed streamflow</div>
+    <div class="legend-item"><div class="legend-swatch" style="background:repeating-linear-gradient(90deg,var(--base) 0 6px,transparent 6px 9px);"></div>Baseflow (Lyne–Hollick, α = 0.925)</div>
+    <div class="legend-item"><div class="legend-swatch" style="background:var(--hy-accent-line);height:10px;"></div>Quickflow</div>
+    <div class="legend-item"><div class="legend-swatch" style="background:var(--hy-rain);height:10px;"></div>Precipitation (from the top)</div>
+    <div class="legend-item"><div class="legend-swatch" style="background:var(--hy-warn);height:5px;"></div>Days USGS marks as estimated</div>
+  </div>
+  <p id="realCaption" style="font-size:13px;color:var(--muted);margin-top:10px;">—</p>
+
+  <dl class="real-summary" id="realSummary" aria-live="polite"></dl>
+
+  <details class="data-details">
+    <summary>Data details</summary>
+    <div id="realDetails"></div>
+  </details>
+
+  <div class="callout agent">
+    <span class="callout-label">Ask AI-Hydro</span>
+    For a longer record or another gauge, ask in chat:
+    <em>"Fetch streamflow for gauge 14305500 and compute the Lyne–Hollick baseflow index."</em>
+    The assistant retrieves the record, runs the same filter and reports the index with its period.
+  </div>
+
+  <p style="margin-top:16px;">
+    <strong>Run it yourself.</strong> The cell holds the same water year, repeats the calculation in Python and draws the chart with matplotlib; its numbers agree with the summary above.
+    <strong>The code is rewritten each time you change the gauge.</strong>
+  </p>
+
+  <div class="aihydro-cell" data-aihydro-cell-id="hydrograph-camels" data-language="python" data-static-figure="none">
     <div class="aihydro-cell-header">
       <span class="aihydro-cell-lang">python</span>
-      <span class="aihydro-cell-desc">Real CAMELS-US water year (observed Q + basin precipitation) + Lyne–Hollick baseflow</span>
+      <span class="aihydro-cell-desc">One real water year: rain, streamflow and baseflow</span>
       <button class="run-btn aihydro-run" type="button">Run ▶</button>
     </div>
     <pre class="aihydro-source" id="pySource"></pre>
     <div class="aihydro-output" aria-live="polite"><!--@@BEGIN static:hydrograph-camels@@--><div class="aihydro-static" data-static-output="prerendered"><div class="aihydro-static-note">Pre-rendered output with the default settings. Run the cell in AI-Hydro to recompute it.</div><pre class="aihydro-stdout">Gauge        : 01031500  Piscataquis River near Dover-Foxcroft, ME
-Source file  : basin_dataset_public_v1p2/usgs_streamflow/01/01031500_streamflow_qc.txt  (sha256 c574c4e8975e5d0d...)
-Period       : 1996-10-01 + 365 days (observed; CAMELS-US v1.2)
-Mean Q       : 17.106 m3/s  (1.922 mm/day)
-Peak Q       : 248.62 m3/s   (day 63)
+Period       : 1996-10-01 to 1997-09-30  (365 days, observed; CAMELS-US v1.2)
+Mean Q       : 17.106 m3/s  (1.922 mm/day over 769.05 km2)
+Peak Q       : 248.62 m3/s  (27.93 mm/day) on 1996-12-03
 Total P      : 1215 mm   Total Q: 701 mm   Q/P = 0.578
 BFI (LH)     : 0.394   this water year only
-BFI (CAMELS) : 0.445   20-year CAMELS signature (differs: period and implementation)
-USGS QC      : 253 days approved (A), 112 approved-estimated (A:e), 0 missing</pre><div class="aihydro-static-figure"><img alt="Two-panel chart for the Piscataquis River near Dover-Foxcroft, ME, water year 1996-10-01 to 1997-09-30. Top: observed daily discharge (cyan) with a sharp peak of about 249 cubic metres per second on day 63 and a broad rise to about 120 near day 200; the dashed Lyne-Hollick baseflow (alpha 0.925) stays far below the peaks and the quickflow is the shaded gap, BFI 0.394. Bottom: basin precipitation in millimetres per day as bars hanging from the top, up to about 43 millimetres on day 63." src="data:image/png;base64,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"></div></div><!--@@END static:hydrograph-camels@@--></div>
+BFI (CAMELS) : 0.445   CAMELS value for 1989-2009 (another period; filter settings can differ too)
+USGS flags   : 253 days approved, 112 approved as estimates, 0 missing
+Run the cell to draw this chart with your own Python, computed by the code above.</pre></div><!--@@END static:hydrograph-camels@@--></div>
   </div>
 </div>
 
@@ -843,7 +857,7 @@ USGS QC      : 253 days approved (A), 112 approved-estimated (A:e), 0 missing</p
     </li>
     <li>
       USDA-SCS (1972). <em>National Engineering Handbook, Section 4: Hydrology.</em> Runoff curve-number method
-      (handbook, no DOI; see CITATIONS.verified.md).
+      (handbook; no DOI).
     </li>
   </ol>
 </div>
@@ -852,12 +866,12 @@ USGS QC      : 253 days approved (A), 112 approved-estimated (A:e), 0 missing</p
 <!--  PROVENANCE                                                -->
 <!-- ══════════════════════════════════════════════════════════ -->
 <div id="sec-prov" class="provenance">
-  <div class="prov-item"><dt>Module</dt><dd>reading-a-hydrograph · v0.5.0 · CC-BY-4.0</dd></div>
+  <div class="prov-item"><dt>Module</dt><dd>reading-a-hydrograph · v0.5.1 · CC-BY-4.0</dd></div>
   <div class="prov-item"><dt>Authors</dt><dd>Mohammad Galib, Purdue University</dd></div>
   <div class="prov-item"><dt>SYNTHETIC parts</dt><dd>§2–§4: the 96-hour event (gamma response to a 4-hour pulse) and the curve-number storm pair (CN 75, assumed 25 km² catchment) are teaching models, not observations.</dd></div>
-  <div class="prov-item"><dt>Real data (§6)</dt><dd>CAMELS-US v1.2 water year 1996-10-01 to 1997-09-30: USGS daily-mean discharge (cfs, QC flags kept) and Daymet basin-mean precipitation. Files and sha256 in <code>data/PROVENANCE.json</code>.</dd></div>
+  <div class="prov-item"><dt>Real data (§6)</dt><dd>CAMELS-US v1.2 water year 1996-10-01 to 1997-09-30: USGS daily-mean discharge (cfs, QC flags kept) and Daymet basin-mean precipitation. Source files and checksums are listed under Data details in §6.</dd></div>
   <div class="prov-item"><dt>Baseflow filter</dt><dd>Lyne–Hollick, 3 passes, α = 0.925 in §6, reflected 30 steps (shared with Modules 7, 8 and 10).</dd></div>
-  <div class="prov-item"><dt>Environment</dt><dd>Python (numpy, matplotlib) via AI-Hydro preview kernel.</dd></div>
+  <div class="prov-item"><dt>Environment</dt><dd>The Python cell needs numpy and matplotlib.</dd></div>
 </div>
 
   <!-- Made with AI-Hydro -->
@@ -1313,8 +1327,9 @@ var HydroQuiz = (function () {
      ────────────────────────────────────────────────────────────────── */
   /*@@CORE-BEGIN@@*/
   var N = 96;
-  var BASEFLOW_C = 4.5;          // constant pre-event baseflow (m³/s)
-  var PEAK_SCALE = 28;           // tunes peak Q magnitude
+  var BASEFLOW_C = 1.5;          // constant pre-event baseflow (m³/s)
+  var PEAK_SCALE = 80;           // tunes peak Q magnitude: the storm peak is several times the baseflow
+  var RAIN_SCALE_MM_H = 10;      // RAIN is a relative shape; times this it is an intensity in mm/h
   /* gamma-kernel-ish response: t^k * exp(-t/θ) */
   function gammaResp(t, k, theta) {
     if (t < 0) return 0;
@@ -1340,7 +1355,9 @@ var HydroQuiz = (function () {
   /* Build the canonical event */
   var KERNEL = (function () {
     var k = [];
-    for (var t = 0; t < 60; t++) k.push(gammaResp(t, 4, 6));
+    /* as long as the record: the response has decayed to well under 1 % of its peak by the end, so the
+       recession ends smoothly instead of at a cut-off corner */
+    for (var t = 0; t < N; t++) k.push(gammaResp(t, 4, 6));
     return normalize(k);
   })();
   var RAIN = (function () {
@@ -1348,18 +1365,50 @@ var HydroQuiz = (function () {
     r[4] = 0.4; r[5] = 0.8; r[6] = 1.0; r[7] = 0.6;
     return r;
   })();
+  var RAIN_MM_H = RAIN.map(function (v) { return v * RAIN_SCALE_MM_H; });
+  /* Round, evenly spaced axis ticks that start at 0 and cover maxV: the smallest step of 1, 2 or 5 times a power
+     of ten that needs at most maxIntervals intervals. */
+  function niceAxis(maxV, maxIntervals) {
+    var m = maxIntervals || 5, p = Math.pow(10, Math.floor(Math.log(maxV / m) / Math.LN10)), mult = [1, 2, 5, 10, 20, 50], step = p, k;
+    for (k = 0; k < mult.length; k++) { step = mult[k] * p; if (Math.ceil(maxV / step - 1e-9) <= m) break; }
+    var n = Math.ceil(maxV / step - 1e-9), ticks = [];
+    for (var i = 0; i <= n; i++) ticks.push(+(i * step).toPrecision(12));
+    return { step: step, max: +(n * step).toPrecision(12), ticks: ticks };
+  }
+  function tickLabel(v, step) { return step >= 1 ? v.toFixed(0) : step >= 0.1 ? v.toFixed(1) : v.toFixed(2); }
   var EVENT_Q = (function () {
     var responsePart = convolve(RAIN, KERNEL).map(function (v) { return v * PEAK_SCALE; });
     return responsePart.map(function (v) { return v + BASEFLOW_C; });
   })();
 
+  /* Straight-line (constant-slope) baseflow separation of one event.
+     start: the hour the stream begins to rise (the first hour of rain here);
+     infl : the inflection point of the recession, the first hour after the peak where the falling limb stops
+            steepening (second difference turns positive), taken by convention as the end of direct runoff;
+     base : a straight line from Q[start] to Q[infl], never above the hydrograph; outside start..infl all flow is baseflow. */
+  function straightLineBaseflow(Q, start) {
+    var n = Q.length, peak = 0, i;
+    for (i = 1; i < n; i++) if (Q[i] > Q[peak]) peak = i;
+    var infl = n - 1;
+    for (i = peak + 1; i < n - 1; i++) {
+      if (Q[i + 1] - 2 * Q[i] + Q[i - 1] > 0) { infl = i; break; }
+    }
+    var base = Q.map(function (q, j) {
+      if (j <= start || j >= infl) return q;
+      return Math.min(q, Q[start] + (Q[infl] - Q[start]) * (j - start) / (infl - start));
+    });
+    return { start: start, peak: peak, infl: infl, base: base };
+  }
+
   /* SCS curve-number storm model (SYNTHETIC catchment: CN and area are assumptions) */
   var STORM = (function () {
-    var T = 48, BASE_Q = 2.2, CN = 75, A_KM2 = 25, P_SMALL = 25;
+    var T = 72, BASE_Q = 2.2, CN = 75, A_KM2 = 25, P_SMALL = 25;
     var S_MM = 25400 / CN - 254, IA_MM = 0.2 * S_MM;
     function runoff(P) { if (P <= IA_MM) return 0; var x = P - IA_MM; return x * x / (x + S_MM); }
     var UH = (function () {
-      var k = []; for (var t = 0; t < 36; t++) k.push(gammaResp(t, 4, 5));
+      /* T - 8 hours long: the last rain hour is hour 7, so the whole response stays inside the window
+         (volume is conserved) and has decayed to about 1 % of its peak when the window ends */
+      var k = []; for (var t = 0; t < T - 8; t++) k.push(gammaResp(t, 4, 5));
       return normalize(k);
     })();
     function quick(P) {
@@ -1374,7 +1423,7 @@ var HydroQuiz = (function () {
       for (i = 0; i < q.length; i++) { if (q[i] > pk) pk = q[i]; vol += q[i] * 3600; }
       return { runoff_mm: runoff(P), peakQuick: pk, peakTotal: pk + BASE_Q, volume_m3: vol };
     }
-    return { T: T, CN: CN, A_KM2: A_KM2, P_SMALL: P_SMALL, S_MM: S_MM, IA_MM: IA_MM,
+    return { T: T, CN: CN, A_KM2: A_KM2, P_SMALL: P_SMALL, S_MM: S_MM, IA_MM: IA_MM, RAIN_FROM: 4, RAIN_TO: 8,
              runoff: runoff, quick: quick, hydrograph: hydrograph, stats: stats };
   })();
   /*@@CORE-END@@*/
@@ -1478,10 +1527,38 @@ var HydroQuiz = (function () {
      ────────────────────────────────────────────────────────────────── */
   (function setupScrolly() {
     var steps = document.querySelectorAll('.scrolly-step');
-    var rising = document.getElementById('introRising');
-    var peak = document.getElementById('introPeak');
-    var falling = document.getElementById('introFalling');
-    var label = document.getElementById('introLabel');
+    var rising, peak, falling, label;
+    /* the silhouette is the lesson's own 96-hour event (same numbers as section 2), not a free-hand curve */
+    (function drawIntro() {
+      var svg = document.getElementById('introSvg');
+      var x0 = 40, x1 = 384, y0 = 36, y1 = 206, pw = x1 - x0, ph = y1 - y0;
+      var AX = niceAxis(Math.max.apply(null, EVENT_Q), 5), sep = straightLineBaseflow(EVENT_Q, 4);
+      function X(t) { return x0 + t / (N - 1) * pw; }
+      function Y(q) { return y1 - q / AX.max * ph; }
+      function seg(a, b) { var d = ''; for (var i = a; i <= b; i++) d += (i === a ? 'M' : 'L') + X(i).toFixed(1) + ',' + Y(EVENT_Q[i]).toFixed(1) + ' '; return d; }
+      var defs = mkSvg('defs', {}), grad = mkSvg('linearGradient', { id: 'introFill', x1: '0', y1: '0', x2: '0', y2: '1' });
+      grad.appendChild(mkSvg('stop', { offset: '0%', 'stop-color': 'var(--hy-accent)', 'stop-opacity': '0.35' }));
+      grad.appendChild(mkSvg('stop', { offset: '100%', 'stop-color': 'var(--hy-accent)', 'stop-opacity': '0.05' }));
+      defs.appendChild(grad); svg.appendChild(defs);
+      svg.appendChild(mkSvg('line', { x1: x0, y1: y1, x2: x1, y2: y1, stroke: 'var(--hy-axis)', 'stroke-width': '1' }));
+      svg.appendChild(mkSvg('line', { x1: x0, y1: y0, x2: x0, y2: y1, stroke: 'var(--hy-axis)', 'stroke-width': '1' }));
+      svg.appendChild(mkSvg('line', { x1: x0, y1: y0, x2: x1, y2: y0, stroke: 'var(--hy-axis)', 'stroke-width': '1' }));
+      var rmax = Math.max.apply(null, RAIN_MM_H);
+      for (var i = 0; i < N; i++) if (RAIN_MM_H[i] > 0)
+        svg.appendChild(mkSvg('rect', { x: X(i) + 0.3, y: y0, width: Math.max(1, X(i + 1) - X(i) - 0.6), height: RAIN_MM_H[i] / rmax * 30, fill: 'var(--hy-rain)' }));
+      var t;
+      t = mkSvg('text', { x: X(9) + 4, y: y0 + 14, 'font-family': 'Poppins,sans-serif', 'font-size': '10', fill: 'var(--hy-fg-muted)' }); t.textContent = 'rain'; svg.appendChild(t);
+      t = mkSvg('text', { x: (x0 + x1) / 2, y: 228, 'text-anchor': 'middle', 'font-family': 'Poppins,sans-serif', 'font-size': '10', fill: 'var(--hy-fg-muted)' }); t.textContent = 'time →'; svg.appendChild(t);
+      t = mkSvg('text', { x: 16, y: (y0 + y1) / 2, 'text-anchor': 'middle', 'font-family': 'Poppins,sans-serif', 'font-size': '10', fill: 'var(--hy-fg-muted)', transform: 'rotate(-90 16 ' + (y0 + y1) / 2 + ')' }); t.textContent = 'discharge Q →'; svg.appendChild(t);
+      svg.appendChild(mkSvg('path', { d: seg(0, N - 1) + 'L' + X(N - 1).toFixed(1) + ',' + y1 + ' L' + x0 + ',' + y1 + ' Z', fill: 'url(#introFill)' }));
+      svg.appendChild(mkSvg('path', { id: 'introCurve', d: seg(0, N - 1), fill: 'none', stroke: 'var(--hy-series-1)', 'stroke-width': '2.5' }));
+      rising = mkSvg('path', { id: 'introRising', d: seg(sep.start, sep.peak), fill: 'none', stroke: 'var(--rising)', 'stroke-width': '3.5', 'stroke-linecap': 'round', opacity: '0' });
+      falling = mkSvg('path', { id: 'introFalling', d: seg(sep.peak, N - 1), fill: 'none', stroke: 'var(--falling)', 'stroke-width': '3.5', 'stroke-linecap': 'round', opacity: '0' });
+      peak = mkSvg('circle', { id: 'introPeak', cx: X(sep.peak), cy: Y(EVENT_Q[sep.peak]), r: 6, fill: 'var(--peak)', stroke: 'var(--hy-bg)', 'stroke-width': '1.5', opacity: '0' });
+      label = mkSvg('text', { id: 'introLabel', x: (x0 + x1) / 2, y: 20, 'text-anchor': 'middle', 'font-family': 'Poppins,sans-serif', 'font-size': '13', fill: 'var(--text)', 'font-weight': '600' });
+      label.textContent = 'Hydrograph';
+      [rising, falling, peak, label].forEach(function (e) { svg.appendChild(e); });
+    })();
 
     function setStep(name) {
       steps.forEach(function (s) {
@@ -1518,136 +1595,112 @@ var HydroQuiz = (function () {
   (function setupAnatomy() {
     var svg = document.getElementById('anatomySvg');
     var tip = document.getElementById('anatomyTip');
-    var W = 720, H = 320, padL = 50, padR = 16, padT = 30, padB = 56;
+    var S = null;                                         /* geometry and layers of the current drawing */
+    /* The drawing is sized to the space it gets (like the section 6 chart): on a narrow panel the text keeps its
+       size and the secondary labels are shortened or left to the legend. */
+    function draw() {
+    var W = Math.max(330, Math.min(720, Math.round((svg.parentNode && svg.parentNode.clientWidth) - 32) || 720)), small = W < 600;
+    var H = small ? 320 : 372, padL = small ? 40 : 54, padR = small ? 30 : 54, padT = small ? 44 : 50, padB = small ? 46 : 52;
     var plotW = W - padL - padR, plotH = H - padT - padB;
-    var maxQ = Math.max.apply(null, EVENT_Q) * 1.08;
-    var maxR = Math.max.apply(null, RAIN);
+    svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+    var AX = niceAxis(Math.max.apply(null, EVENT_Q), 5), maxQ = AX.max;       /* round ticks from 0 */
+    var RAX = niceAxis(Math.max.apply(null, RAIN_MM_H), 2), rainH = small ? 46 : 58;       /* hyetograph: its own scale, hanging from the top */
 
     function xOf(t) { return padL + (t / (N - 1)) * plotW; }
     function yOf(q) { return padT + plotH - (q / maxQ) * plotH; }
-    function rOf(r) { return (r / maxR) * 30; } // rainfall bar height
+    function rOf(r) { return (r / RAX.max) * rainH; }
+    function txt(attrs, str) { var e = mkSvg('text', attrs); e.textContent = str; return e; }
+    var MONO = 'JetBrains Mono,monospace', SANS = 'Poppins,sans-serif';
 
-    /* path for Q */
     var pathQ = '';
-    for (var i = 0; i < N; i++) {
-      pathQ += (i === 0 ? 'M' : 'L') + xOf(i).toFixed(1) + ',' + yOf(EVENT_Q[i]).toFixed(1) + ' ';
-    }
-    /* fill polygon below curve */
+    for (var i = 0; i < N; i++) pathQ += (i === 0 ? 'M' : 'L') + xOf(i).toFixed(1) + ',' + yOf(EVENT_Q[i]).toFixed(1) + ' ';
     var fillQ = pathQ + 'L' + xOf(N - 1).toFixed(1) + ',' + (padT + plotH) + ' L' + xOf(0).toFixed(1) + ',' + (padT + plotH) + ' Z';
 
-    /* identify peak, rising/falling segments */
-    var iPeak = 0;
-    for (var k = 1; k < N; k++) if (EVENT_Q[k] > EVENT_Q[iPeak]) iPeak = k;
-    var iRiseStart = 4;
-    var iRecession = (function () {
-      // recession inflection: where second derivative changes from + to - again on falling limb
-      for (var i = iPeak + 4; i < N - 1; i++) {
-        var d2 = EVENT_Q[i + 1] - 2 * EVENT_Q[i] + EVENT_Q[i - 1];
-        if (d2 < 0.02) return i;
-      }
-      return N - 12;
-    })();
+    var iRiseStart = 4;                                   /* first hour of rain: the stream starts to rise */
+    var SEP = straightLineBaseflow(EVENT_Q, iRiseStart);
+    var iPeak = SEP.peak, iRecession = SEP.infl;          /* iRecession: inflection point of the recession */
 
-    /* axis */
     svg.innerHTML = '';
     var axis = mkSvg('g', {});
-    /* y gridlines */
-    for (var g = 0; g <= 4; g++) {
-      var qv = maxQ * g / 4, yv = yOf(qv);
+    AX.ticks.forEach(function (qv) {
+      var yv = yOf(qv);
       axis.appendChild(mkSvg('line', { x1: padL, y1: yv, x2: padL + plotW, y2: yv, stroke: 'var(--hy-grid)', 'stroke-width': '1' }));
-      var lbl = mkSvg('text', { x: padL - 8, y: yv + 4, 'text-anchor': 'end', 'font-family': 'JetBrains Mono,monospace', 'font-size': '10', fill: 'var(--hy-fg-muted)' });
-      lbl.textContent = qv.toFixed(1);
-      axis.appendChild(lbl);
-    }
-    /* x ticks every 12 h */
-    for (var t = 0; t <= 96; t += 12) {
+      axis.appendChild(txt({ x: padL - 8, y: yv + 4, 'text-anchor': 'end', 'font-family': MONO, 'font-size': '11', fill: 'var(--hy-fg-muted)' }, tickLabel(qv, AX.step)));
+    });
+    for (var t = 0; t <= 96; t += (small ? 24 : 12)) {
       var xv = xOf(t);
       axis.appendChild(mkSvg('line', { x1: xv, y1: padT + plotH, x2: xv, y2: padT + plotH + 4, stroke: 'var(--hy-axis)', 'stroke-width': '1' }));
-      var lbl2 = mkSvg('text', { x: xv, y: padT + plotH + 18, 'text-anchor': 'middle', 'font-family': 'JetBrains Mono,monospace', 'font-size': '10', fill: 'var(--hy-fg-muted)' });
-      lbl2.textContent = t + 'h';
-      axis.appendChild(lbl2);
+      axis.appendChild(txt({ x: xv, y: padT + plotH + 18, 'text-anchor': 'middle', 'font-family': MONO, 'font-size': '11', fill: 'var(--hy-fg-muted)' }, String(t)));
     }
-    /* axis labels */
-    var xLab = mkSvg('text', { x: padL + plotW / 2, y: H - 14, 'text-anchor': 'middle', 'font-family': 'Poppins,sans-serif', 'font-size': '11', fill: 'var(--hy-fg)' });
-    xLab.textContent = 'Time since storm start (hours)';
-    axis.appendChild(xLab);
-    var yLab = mkSvg('text', { x: 14, y: padT + plotH / 2, 'text-anchor': 'middle', 'font-family': 'Poppins,sans-serif', 'font-size': '11', fill: 'var(--hy-fg)', transform: 'rotate(-90 14 ' + (padT + plotH / 2) + ')' });
-    yLab.textContent = 'Discharge Q (m³/s)';
-    axis.appendChild(yLab);
+    axis.appendChild(mkSvg('line', { x1: padL, y1: padT, x2: padL, y2: padT + plotH, stroke: 'var(--hy-axis)', 'stroke-width': '1' }));
+    axis.appendChild(mkSvg('line', { x1: padL, y1: padT + plotH, x2: padL + plotW, y2: padT + plotH, stroke: 'var(--hy-axis)', 'stroke-width': '1' }));
+    axis.appendChild(mkSvg('line', { x1: padL, y1: padT, x2: padL + plotW, y2: padT, stroke: 'var(--hy-axis)', 'stroke-width': '1' }));
+    axis.appendChild(txt({ x: padL + plotW / 2, y: H - 12, 'text-anchor': 'middle', 'font-family': SANS, 'font-size': '12', fill: 'var(--hy-fg)' }, 'Time (hours)'));
+    axis.appendChild(txt({ x: 14, y: padT + plotH / 2, 'text-anchor': 'middle', 'font-family': SANS, 'font-size': '12', fill: 'var(--hy-fg)', transform: 'rotate(-90 14 ' + (padT + plotH / 2) + ')' }, 'Discharge Q (m³/s)'));
     svg.appendChild(axis);
 
-    /* rainfall bars top-down */
-    var rainG = mkSvg('g', {});
+    /* discharge fill + curve */
+    svg.appendChild(mkSvg('path', { d: fillQ, fill: 'var(--hy-accent-line)' }));
+    svg.appendChild(mkSvg('path', { d: pathQ, fill: 'none', stroke: 'var(--hy-series-1)', 'stroke-width': '2.2' }));
+
+    /* hyetograph: one bar per hour of rain, hanging from the top axis over the hour it fell, scale on the right */
+    var rainG = mkSvg('g', {}), rainTotal = 0, rainHours = 0, rainMoment = 0;
     for (var i = 0; i < N; i++) {
-      if (RAIN[i] > 0) {
-        var h = rOf(RAIN[i]);
-        rainG.appendChild(mkSvg('rect', {
-          x: xOf(i) - 2, y: padT - 30, width: 4, height: h, fill: 'var(--hy-rain)', rx: 1
-        }));
+      if (RAIN_MM_H[i] > 0) {
+        rainG.appendChild(mkSvg('rect', { x: xOf(i) + 0.5, y: padT, width: xOf(i + 1) - xOf(i) - 1, height: rOf(RAIN_MM_H[i]), fill: 'var(--hy-rain)' }));
+        rainTotal += RAIN_MM_H[i]; rainHours += 1; rainMoment += (i + 0.5) * RAIN_MM_H[i];
       }
     }
-    var rLab = mkSvg('text', { x: padL + 110, y: padT - 4, 'text-anchor': 'middle', 'font-family': 'Poppins,sans-serif', 'font-size': '10', fill: 'var(--hy-fg-muted)' });
-    rLab.textContent = 'rainfall (relative intensity ↓)';
-    rainG.appendChild(rLab);
+    var rainCentroid = rainMoment / rainTotal;            /* hours */
+    rainG.appendChild(mkSvg('line', { x1: padL + plotW, y1: padT, x2: padL + plotW, y2: padT + rainH, stroke: 'var(--hy-axis)', 'stroke-width': '1' }));
+    RAX.ticks.forEach(function (rv) {
+      var yv = padT + rOf(rv);
+      rainG.appendChild(mkSvg('line', { x1: padL + plotW, y1: yv, x2: padL + plotW + 4, y2: yv, stroke: 'var(--hy-axis)', 'stroke-width': '1' }));
+      rainG.appendChild(txt({ x: padL + plotW + 8, y: yv + 4, 'text-anchor': 'start', 'font-family': MONO, 'font-size': '11', fill: 'var(--hy-fg-muted)' }, tickLabel(rv, RAX.step)));
+    });
+    if (!small) rainG.appendChild(txt({ x: W - 10, y: padT + rainH / 2, 'text-anchor': 'middle', 'font-family': SANS, 'font-size': '11', fill: 'var(--hy-fg)', transform: 'rotate(90 ' + (W - 10) + ' ' + (padT + rainH / 2) + ')' }, 'Rain (mm/h)'));
+    if (!small) rainG.appendChild(txt({ x: xOf(8) + 8, y: padT + 16, 'text-anchor': 'start', 'font-family': SANS, 'font-size': '11', fill: 'var(--hy-fg-muted)' },
+      'rain: ' + rainTotal.toFixed(0) + ' mm in ' + rainHours + ' h'));
+    var rainLegend = document.getElementById('anatomyRainLegend');       /* the legend always carries the rain total and unit */
+    if (rainLegend) rainLegend.textContent = 'Rainfall, ' + rainTotal.toFixed(0) + ' mm in ' + rainHours + ' h (bars from the top, mm/h)';
     svg.appendChild(rainG);
 
-    /* discharge fill + curve */
-    var fillEl = mkSvg('path', { d: fillQ, fill: 'var(--hy-accent-line)' });
-    svg.appendChild(fillEl);
-    var curveEl = mkSvg('path', { d: pathQ, fill: 'none', stroke: 'var(--hy-series-1)', 'stroke-width': '2.2' });
-    svg.appendChild(curveEl);
-
-    /* straight-line baseflow: from event start (i=4) at baseflow value, to recession inflection */
-    var baseLine = mkSvg('line', {
-      id: 'anatomyBaseLine',
-      x1: xOf(iRiseStart), y1: yOf(BASEFLOW_C),
-      x2: xOf(iRecession), y2: yOf(EVENT_Q[iRecession]),
-      stroke: 'var(--base)', 'stroke-width': '2', 'stroke-dasharray': '6 4'
-    });
-    /* extend baseflow before and after */
-    var baseLineBefore = mkSvg('line', {
-      id: 'anatomyBaseBefore',
-      x1: xOf(0), y1: yOf(BASEFLOW_C),
-      x2: xOf(iRiseStart), y2: yOf(BASEFLOW_C),
-      stroke: 'var(--base)', 'stroke-width': '2', 'stroke-dasharray': '6 4'
-    });
-    var baseLineAfter = mkSvg('line', {
-      id: 'anatomyBaseAfter',
-      x1: xOf(iRecession), y1: yOf(EVENT_Q[iRecession]),
-      x2: xOf(N - 1), y2: yOf(EVENT_Q[N - 1]),
-      stroke: 'var(--base)', 'stroke-width': '2', 'stroke-dasharray': '6 4'
-    });
-    svg.appendChild(baseLineBefore);
-    svg.appendChild(baseLine);
-    svg.appendChild(baseLineAfter);
+    /* straight-line baseflow: one dashed path that follows the hydrograph before the rise, runs straight from the
+       start of the rise to the inflection point of the recession, and follows the hydrograph again after it */
+    var basePathD = '', quickD = '';
+    for (var i = 0; i < N; i++) basePathD += (i === 0 ? 'M' : 'L') + xOf(i).toFixed(1) + ',' + yOf(SEP.base[i]).toFixed(1) + ' ';
+    for (var i = iRiseStart; i <= iRecession; i++) quickD += (i === iRiseStart ? 'M' : 'L') + xOf(i).toFixed(1) + ',' + yOf(EVENT_Q[i]).toFixed(1) + ' ';
+    for (var i = iRecession; i >= iRiseStart; i--) quickD += 'L' + xOf(i).toFixed(1) + ',' + yOf(SEP.base[i]).toFixed(1) + ' ';
+    var baseG = mkSvg('g', { id: 'anatomyBase' });
+    baseG.appendChild(mkSvg('path', { d: quickD + 'Z', fill: 'var(--hy-accent-line)' }));          /* quickflow: between the two lines */
+    baseG.appendChild(mkSvg('path', { id: 'anatomyBaseLine', d: basePathD, fill: 'none', stroke: 'var(--base)', 'stroke-width': '2', 'stroke-dasharray': '6 4' }));
+    var iQm = iPeak;                                      /* labels sit under the peak, where the gap is widest */
+    baseG.appendChild(txt({ x: xOf(iQm), y: (yOf(EVENT_Q[iQm]) + yOf(SEP.base[iQm])) / 2 + 4, 'text-anchor': 'middle', 'font-family': SANS, 'font-size': '12', fill: 'var(--hy-fg)' }, 'quickflow'));
+    baseG.appendChild(txt({ x: xOf(iQm), y: yOf(SEP.base[iQm]) + 24, 'text-anchor': 'middle', 'font-family': SANS, 'font-size': '12', fill: 'var(--hy-fg)' }, 'baseflow'));
+    baseG.appendChild(mkSvg('circle', { cx: xOf(iRecession), cy: yOf(EVENT_Q[iRecession]), r: 4.5, fill: 'var(--hy-bg)', stroke: 'var(--base)', 'stroke-width': '2' }));
+    baseG.appendChild(txt({ x: xOf(iRecession) + 10, y: yOf(EVENT_Q[iRecession]) - 8, 'text-anchor': 'start', 'font-family': SANS, 'font-size': '11', fill: 'var(--hy-fg-muted)' }, small ? 'inflection' : 'inflection: direct runoff taken to end'));
+    svg.appendChild(baseG);
 
     /* limb markers */
     var markersG = mkSvg('g', { id: 'anatomyMarkers' });
-    /* rising limb segment overlay */
     var risingPath = '';
-    for (var i = iRiseStart; i <= iPeak; i++) {
-      risingPath += (i === iRiseStart ? 'M' : 'L') + xOf(i).toFixed(1) + ',' + yOf(EVENT_Q[i]).toFixed(1) + ' ';
-    }
+    for (var i = iRiseStart; i <= iPeak; i++) risingPath += (i === iRiseStart ? 'M' : 'L') + xOf(i).toFixed(1) + ',' + yOf(EVENT_Q[i]).toFixed(1) + ' ';
     markersG.appendChild(mkSvg('path', { d: risingPath, fill: 'none', stroke: 'var(--rising)', 'stroke-width': '3', opacity: '0.8' }));
-    /* falling limb segment overlay */
     var fallingPath = '';
-    for (var i = iPeak; i <= iRecession; i++) {
-      fallingPath += (i === iPeak ? 'M' : 'L') + xOf(i).toFixed(1) + ',' + yOf(EVENT_Q[i]).toFixed(1) + ' ';
-    }
+    for (var i = iPeak; i < N; i++) fallingPath += (i === iPeak ? 'M' : 'L') + xOf(i).toFixed(1) + ',' + yOf(EVENT_Q[i]).toFixed(1) + ' ';   /* the whole recession */
     markersG.appendChild(mkSvg('path', { d: fallingPath, fill: 'none', stroke: 'var(--falling)', 'stroke-width': '3', opacity: '0.8' }));
-    /* peak dot */
     markersG.appendChild(mkSvg('circle', { cx: xOf(iPeak), cy: yOf(EVENT_Q[iPeak]), r: 6, fill: 'var(--peak)', stroke: 'var(--hy-bg)', 'stroke-width': '1.5' }));
-    /* peak label */
-    var pkLab = mkSvg('text', { x: xOf(iPeak), y: yOf(EVENT_Q[iPeak]) - 12, 'text-anchor': 'middle', 'font-family': 'Poppins,sans-serif', 'font-size': '11', fill: 'var(--peak)', 'font-weight': '700' });
-    pkLab.textContent = 'peak';
-    markersG.appendChild(pkLab);
-    var iRm = Math.round((iRiseStart + iPeak) / 2), iFm = Math.round((iPeak + iRecession) / 2);
-    var riseLab = mkSvg('text', { x: xOf(iRm) - 8, y: yOf(EVENT_Q[iRm]) + 4, 'text-anchor': 'end', 'font-family': 'Poppins,sans-serif', 'font-size': '11', fill: 'var(--rising)', 'font-weight': '700' });
-    riseLab.textContent = 'rising limb';
-    markersG.appendChild(riseLab);
-    var fallLab = mkSvg('text', { x: xOf(iFm) + 8, y: yOf(EVENT_Q[iFm]) - 6, 'text-anchor': 'start', 'font-family': 'Poppins,sans-serif', 'font-size': '11', fill: 'var(--falling)', 'font-weight': '700' });
-    fallLab.textContent = 'falling limb';
-    markersG.appendChild(fallLab);
+    markersG.appendChild(txt({ x: xOf(iPeak) + 11, y: yOf(EVENT_Q[iPeak]) - 7, 'text-anchor': 'start', 'font-family': SANS, 'font-size': '12', fill: 'var(--peak)', 'font-weight': '700' }, 'peak'));
+    var iRm = Math.round((iRiseStart + iPeak) / 2) + 2, iFm = Math.round((iRecession + N - 1) / 2);
+    if (!small) markersG.appendChild(txt({ x: xOf(iRm) - 10, y: yOf(EVENT_Q[iRm]) + 2, 'text-anchor': 'end', 'font-family': SANS, 'font-size': '12', fill: 'var(--rising)', 'font-weight': '700' }, 'rising limb'));
+    markersG.appendChild(txt({ x: xOf(iFm) + 8, y: yOf(EVENT_Q[iFm]) - 8, 'text-anchor': 'start', 'font-family': SANS, 'font-size': '12', fill: 'var(--falling)', 'font-weight': '700' }, 'falling limb'));
+    /* lag: from the centre of mass of the rain to the peak, drawn as a bracket above the plot */
+    var yLag = padT - 16, xa = xOf(rainCentroid), xb = xOf(iPeak);
+    markersG.appendChild(mkSvg('path', { d: 'M' + xa.toFixed(1) + ',' + (yLag - 5) + ' V' + (yLag + 5) + ' M' + xa.toFixed(1) + ',' + yLag + ' H' + xb.toFixed(1) + ' M' + xb.toFixed(1) + ',' + (yLag - 5) + ' V' + (yLag + 5), fill: 'none', stroke: 'var(--hy-axis)', 'stroke-width': '1.4' }));
+    markersG.appendChild(mkSvg('line', { x1: xb, y1: yLag + 5, x2: xb, y2: yOf(EVENT_Q[iPeak]) - 8, stroke: 'var(--hy-axis)', 'stroke-width': '1', 'stroke-dasharray': '2 3' }));
+    markersG.appendChild(mkSvg('line', { x1: xa, y1: yLag + 5, x2: xa, y2: padT, stroke: 'var(--hy-axis)', 'stroke-width': '1', 'stroke-dasharray': '2 3' }));
+    markersG.appendChild(txt({ x: (xa + xb) / 2, y: yLag - 7, 'text-anchor': 'middle', 'font-family': SANS, 'font-size': '11', fill: 'var(--hy-fg)' },
+      (small ? 'lag ' : 'lag from the centre of the rain to the peak: ') + (iPeak - rainCentroid).toFixed(0) + ' h'));
     svg.appendChild(markersG);
 
     /* hover cursor */
@@ -1655,37 +1708,42 @@ var HydroQuiz = (function () {
     var hoverLine = mkSvg('line', { x1: 0, y1: padT, x2: 0, y2: padT + plotH, stroke: 'var(--hy-axis)', 'stroke-width': '1', opacity: '0' });
     svg.appendChild(hoverLine);
     svg.appendChild(hoverDot);
+    baseG.setAttribute('opacity', document.getElementById('toggleBase').classList.contains('on') ? '1' : '0');
+    markersG.setAttribute('opacity', document.getElementById('toggleMarkers').classList.contains('on') ? '1' : '0');
+    S = { W: W, H: H, padL: padL, plotW: plotW, xOf: xOf, yOf: yOf, baseG: baseG, markersG: markersG, hoverDot: hoverDot, hoverLine: hoverLine };
+    }
+    draw();
+    var rz = null;
+    window.addEventListener('resize', function () { clearTimeout(rz); rz = setTimeout(draw, 150); });
 
     /* track mouse */
     svg.addEventListener('mousemove', function (ev) {
       var rect = svg.getBoundingClientRect();
-      var px = (ev.clientX - rect.left) / rect.width * W;
-      var t = Math.round((px - padL) / plotW * (N - 1));
-      if (t < 0 || t >= N) { hoverDot.setAttribute('opacity', '0'); hoverLine.setAttribute('opacity', '0'); tip.classList.remove('show'); return; }
-      var hx = xOf(t), hy = yOf(EVENT_Q[t]);
-      hoverDot.setAttribute('cx', hx); hoverDot.setAttribute('cy', hy); hoverDot.setAttribute('opacity', '1');
-      hoverLine.setAttribute('x1', hx); hoverLine.setAttribute('x2', hx); hoverLine.setAttribute('opacity', '1');
-      var pxLeft = (hx / W) * rect.width;
-      var pyTop = (hy / H) * rect.height;
-      tip.style.left = pxLeft + 'px';
-      tip.style.top = pyTop + 'px';
-      tip.innerHTML = 't = ' + t + 'h<br>Q = ' + EVENT_Q[t].toFixed(2) + ' m³/s' + (RAIN[t] > 0 ? '<br>P = ' + (RAIN[t] * 10).toFixed(1) + ' mm/h' : '');
+      var px = (ev.clientX - rect.left) / rect.width * S.W;
+      var t = Math.round((px - S.padL) / S.plotW * (N - 1));
+      if (t < 0 || t >= N) { S.hoverDot.setAttribute('opacity', '0'); S.hoverLine.setAttribute('opacity', '0'); tip.classList.remove('show'); return; }
+      var hx = S.xOf(t), hy = S.yOf(EVENT_Q[t]);
+      S.hoverDot.setAttribute('cx', hx); S.hoverDot.setAttribute('cy', hy); S.hoverDot.setAttribute('opacity', '1');
+      S.hoverLine.setAttribute('x1', hx); S.hoverLine.setAttribute('x2', hx); S.hoverLine.setAttribute('opacity', '1');
+      tip.style.left = ((hx / S.W) * rect.width) + 'px';
+      tip.style.top = ((hy / S.H) * rect.height) + 'px';
+      tip.innerHTML = 't = ' + t + ' h<br>Q = ' + EVENT_Q[t].toFixed(2) + ' m³/s' + (RAIN_MM_H[t] > 0 ? '<br>rain = ' + RAIN_MM_H[t].toFixed(1) + ' mm/h' : '');
       tip.classList.add('show');
     });
     svg.addEventListener('mouseleave', function () {
-      hoverDot.setAttribute('opacity', '0'); hoverLine.setAttribute('opacity', '0'); tip.classList.remove('show');
+      S.hoverDot.setAttribute('opacity', '0'); S.hoverLine.setAttribute('opacity', '0'); tip.classList.remove('show');
     });
 
     /* toggles */
     document.getElementById('toggleBase').addEventListener('click', function () {
       var on = this.classList.toggle('on');
       this.textContent = 'Baseflow line: ' + (on ? 'ON' : 'OFF');
-      [baseLine, baseLineBefore, baseLineAfter].forEach(function (e) { e.setAttribute('opacity', on ? '1' : '0'); });
+      S.baseG.setAttribute('opacity', on ? '1' : '0');
     });
     document.getElementById('toggleMarkers').addEventListener('click', function () {
       var on = this.classList.toggle('on');
       this.textContent = 'Limb markers: ' + (on ? 'ON' : 'OFF');
-      markersG.setAttribute('opacity', on ? '1' : '0');
+      S.markersG.setAttribute('opacity', on ? '1' : '0');
     });
     /* Probe tangle ⇄ EVENT_Q lookup */
     var probeQEl = document.getElementById('probeQ');
@@ -1765,9 +1823,9 @@ function baseflowIndex(Q, base) {
     var meanQOut = document.getElementById('meanQ');
     var peakQOut = document.getElementById('peakQ');
 
-    var W = 600, H = 280, padL = 46, padR = 12, padT = 18, padB = 36;
+    var W = 600, H = 320, padL = 58, padR = 14, padT = 18, padB = 56;
     var plotW = W - padL - padR, plotH = H - padT - padB;
-    var maxQ = Math.max.apply(null, EVENT_Q) * 1.08;
+    var AX = niceAxis(Math.max.apply(null, EVENT_Q), 5), maxQ = AX.max;
 
     function xOf(t) { return padL + (t / (N - 1)) * plotW; }
     function yOf(q) { return padT + plotH - (q / maxQ) * plotH; }
@@ -1775,21 +1833,24 @@ function baseflowIndex(Q, base) {
     /* static layout */
     svg.innerHTML = '';
     /* gridlines */
-    for (var g = 0; g <= 4; g++) {
-      var qv = maxQ * g / 4, yv = yOf(qv);
+    AX.ticks.forEach(function (qv) {
+      var yv = yOf(qv);
       svg.appendChild(mkSvg('line', { x1: padL, y1: yv, x2: padL + plotW, y2: yv, stroke: 'var(--hy-grid)', 'stroke-width': '1' }));
-      var lbl = mkSvg('text', { x: padL - 8, y: yv + 4, 'text-anchor': 'end', 'font-family': 'JetBrains Mono,monospace', 'font-size': '10', fill: 'var(--hy-fg-muted)' });
-      lbl.textContent = qv.toFixed(1);
+      var lbl = mkSvg('text', { x: padL - 8, y: yv + 4, 'text-anchor': 'end', 'font-family': 'JetBrains Mono,monospace', 'font-size': '13', fill: 'var(--hy-fg-muted)' });
+      lbl.textContent = tickLabel(qv, AX.step);
       svg.appendChild(lbl);
-    }
+    });
     for (var t = 0; t <= 96; t += 24) {
       var xv = xOf(t);
-      var lbl2 = mkSvg('text', { x: xv, y: H - 14, 'text-anchor': 'middle', 'font-family': 'JetBrains Mono,monospace', 'font-size': '10', fill: 'var(--hy-fg-muted)' });
-      lbl2.textContent = t + 'h';
+      var lbl2 = mkSvg('text', { x: xv, y: H - 34, 'text-anchor': 'middle', 'font-family': 'JetBrains Mono,monospace', 'font-size': '13', fill: 'var(--hy-fg-muted)' });
+      lbl2.textContent = String(t);
       svg.appendChild(lbl2);
     }
-    var qLab = mkSvg('text', { x: 14, y: padT + plotH / 2, 'text-anchor': 'middle', 'font-family': 'Poppins,sans-serif', 'font-size': '11', fill: 'var(--hy-fg)', transform: 'rotate(-90 14 ' + (padT + plotH / 2) + ')' });
+    var qLab = mkSvg('text', { x: 15, y: padT + plotH / 2, 'text-anchor': 'middle', 'font-family': 'Poppins,sans-serif', 'font-size': '13', fill: 'var(--hy-fg)', transform: 'rotate(-90 15 ' + (padT + plotH / 2) + ')' });
     qLab.textContent = 'Q (m³/s)';
+    var tLab = mkSvg('text', { x: padL + plotW / 2, y: H - 4, 'text-anchor': 'middle', 'font-family': 'Poppins,sans-serif', 'font-size': '13', fill: 'var(--hy-fg)' });
+    tLab.textContent = 'Time (hours)';
+    svg.appendChild(tLab);
     svg.appendChild(qLab);
 
     /* dynamic layers */
@@ -1858,34 +1919,43 @@ function baseflowIndex(Q, base) {
     var largeMM = document.getElementById('largeMM');
     var smallSvg = document.getElementById('smallSvg');
     var largeSvg = document.getElementById('largeSvg');
-    var W = 360, H = 220, padL = 42, padR = 10, padT = 16, padB = 30;
+    var W = 360, H = 250, padL = 40, padR = 10, padT = 34, padB = 44;
     var plotW = W - padL - padR, plotH = H - padT - padB;
     var T = STORM.T;
+    var RAIN_MAX_MM_H = STORM.P_SMALL * parseFloat(slider.max) / (STORM.RAIN_TO - STORM.RAIN_FROM);   /* tallest bar the slider can make */
 
-    function findMaxStorm(mult) {
+    function stormAxis(mult) {                             /* one discharge axis for both panels, round ticks from 0 */
       var q1 = STORM.hydrograph(STORM.P_SMALL);
       var q2 = STORM.hydrograph(STORM.P_SMALL * mult);
-      return Math.max(Math.max.apply(null, q1), Math.max.apply(null, q2)) * 1.08;
+      return niceAxis(Math.max(Math.max.apply(null, q1), Math.max.apply(null, q2)), 3);
     }
 
     function drawOne(svg, q, P_mm, color) {
-      var maxQ = findMaxStorm(parseFloat(slider.value));
+      var AX = stormAxis(parseFloat(slider.value)), maxQ = AX.max;
       function xOf(t) { return padL + (t / (T - 1)) * plotW; }
       function yOf(qv) { return padT + plotH - (qv / maxQ) * plotH; }
       svg.innerHTML = '';
-      for (var g = 0; g <= 3; g++) {
-        var qv = maxQ * g / 3, yv = yOf(qv);
+      AX.ticks.forEach(function (qv) {
+        var yv = yOf(qv);
         svg.appendChild(mkSvg('line', { x1: padL, y1: yv, x2: padL + plotW, y2: yv, stroke: 'var(--hy-grid)', 'stroke-width': '1' }));
-        var lbl = mkSvg('text', { x: padL - 6, y: yv + 4, 'text-anchor': 'end', 'font-family': 'JetBrains Mono,monospace', 'font-size': '9', fill: 'var(--hy-fg-muted)' });
-        lbl.textContent = qv.toFixed(1);
+        var lbl = mkSvg('text', { x: padL - 6, y: yv + 4, 'text-anchor': 'end', 'font-family': 'JetBrains Mono,monospace', 'font-size': '10', fill: 'var(--hy-fg-muted)' });
+        lbl.textContent = tickLabel(qv, AX.step);
         svg.appendChild(lbl);
-      }
+      });
       for (var t = 0; t <= T; t += 12) {
         var xv = xOf(t);
-        var lbl2 = mkSvg('text', { x: xv, y: H - 12, 'text-anchor': 'middle', 'font-family': 'JetBrains Mono,monospace', 'font-size': '9', fill: 'var(--hy-fg-muted)' });
-        lbl2.textContent = t + 'h';
+        var lbl2 = mkSvg('text', { x: xv, y: padT + plotH + 15, 'text-anchor': 'middle', 'font-family': 'JetBrains Mono,monospace', 'font-size': '10', fill: 'var(--hy-fg-muted)' });
+        lbl2.textContent = String(t);
         svg.appendChild(lbl2);
       }
+      var xl = mkSvg('text', { x: padL + plotW / 2, y: H - 8, 'text-anchor': 'middle', 'font-family': 'Poppins,sans-serif', 'font-size': '10', fill: 'var(--hy-fg)' });
+      xl.textContent = 'Time (hours)'; svg.appendChild(xl);
+      var yl = mkSvg('text', { x: 10, y: padT + plotH / 2, 'text-anchor': 'middle', 'font-family': 'Poppins,sans-serif', 'font-size': '10', fill: 'var(--hy-fg)', transform: 'rotate(-90 10 ' + (padT + plotH / 2) + ')' });
+      yl.textContent = 'Q (m³/s)'; svg.appendChild(yl);
+      svg.appendChild(mkSvg('line', { x1: padL, y1: padT, x2: padL + plotW, y2: padT, stroke: 'var(--hy-axis)', 'stroke-width': '1' }));
+      /* the rain: an even pulse over its hours, hanging from the top; bar length is the intensity, on one scale for both panels */
+      var inten = P_mm / (STORM.RAIN_TO - STORM.RAIN_FROM);
+      svg.appendChild(mkSvg('rect', { x: xOf(STORM.RAIN_FROM), y: padT, width: xOf(STORM.RAIN_TO) - xOf(STORM.RAIN_FROM), height: inten / RAIN_MAX_MM_H * 44, fill: 'var(--hy-rain)' }));
       var d = '';
       for (var i = 0; i < T; i++) d += (i === 0 ? 'M' : 'L') + xOf(i).toFixed(1) + ',' + yOf(q[i]).toFixed(1) + ' ';
       var fillD = d + 'L' + xOf(T - 1).toFixed(1) + ',' + (padT + plotH) + ' L' + xOf(0).toFixed(1) + ',' + (padT + plotH) + ' Z';
@@ -1893,8 +1963,8 @@ function baseflowIndex(Q, base) {
       svg.appendChild(mkSvg('path', { d: d, fill: 'none', stroke: color, 'stroke-width': '2.2' }));
       var iPk = 0; for (var k = 1; k < T; k++) if (q[k] > q[iPk]) iPk = k;
       svg.appendChild(mkSvg('circle', { cx: xOf(iPk), cy: yOf(q[iPk]), r: 4.5, fill: 'var(--hy-bg)', stroke: color, 'stroke-width': '2' }));
-      var lbl3 = mkSvg('text', { x: padL + plotW / 2, y: padT - 2, 'text-anchor': 'middle', 'font-family': 'Poppins,sans-serif', 'font-size': '10', fill: 'var(--hy-fg-muted)' });
-      lbl3.textContent = P_mm.toFixed(1) + ' mm rainfall';
+      var lbl3 = mkSvg('text', { x: padL, y: padT - 20, 'text-anchor': 'start', 'font-family': 'Poppins,sans-serif', 'font-size': '10', fill: 'var(--hy-fg-muted)' });
+      lbl3.textContent = 'Rain: ' + P_mm.toFixed(1) + ' mm in hours ' + STORM.RAIN_FROM + ' to ' + STORM.RAIN_TO + ' (' + inten.toFixed(1) + ' mm/h), bar from the top';
       svg.appendChild(lbl3);
     }
 
@@ -1950,14 +2020,15 @@ function baseflowIndex(Q, base) {
   }
   function buildPySource(g) {
     return [
+      'import datetime as dt',
       'import numpy as np',
       'import matplotlib.pyplot as plt',
       'import matplotlib as mpl',
       'mpl.rcParams.update({',
-      "    'figure.facecolor':'white', 'axes.facecolor':'white',",
+      "    'figure.facecolor':'white', 'axes.facecolor':'white', 'font.size':12,",
       "    'text.color':'#1b2430',     'axes.labelcolor':'#1b2430',",
       "    'xtick.color':'#4a5868',    'ytick.color':'#4a5868',",
-      "    'axes.edgecolor':'#57606a',",
+      "    'axes.edgecolor':'#57606a', 'legend.frameon':False,",
       '})',
       '',
       '# ─── REAL DATA: CAMELS-US v1.2 (Newman et al. 2015; Addor et al. 2017)',
@@ -1978,43 +2049,72 @@ function baseflowIndex(Q, base) {
       wrapNums(g.prcp_mm_day, 14),
       '])',
       '',
-      '# ─── units: cfs → m³/s, and → mm/day using the catchment area',
+      '# ─── units: cfs → m³/s, and → mm/day using the catchment area (so Q and P share a unit)',
       'CFS_TO_M3S = 0.028316846592',
+      'MM_DAY_PER_M3S = 86400.0 / (AREA_KM2 * 1e6) * 1000.0',
       'Q = Q_CFS * CFS_TO_M3S',
-      'Q_MM = Q * 86400.0 / (AREA_KM2 * 1e6) * 1000.0',
+      'Q_MM = Q * MM_DAY_PER_M3S',
       'days = np.arange(len(Q))',
+      'dates = [dt.date.fromisoformat(START) + dt.timedelta(days=int(i)) for i in days]',
+      'MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]',
+      'month_starts = [i for i, d in enumerate(dates) if d.day == 1]',
       '',
       '# ─── Lyne–Hollick filter, 3 passes, α = 0.925 (same code as Module 7)',
       PY_LH,
       'ALPHA = 0.925',
       'base = np.array(lyne_hollick(Q, ALPHA))',
       'BFI = baseflow_index(Q, base)',
+      'base_mm = base * MM_DAY_PER_M3S',
+      'i_peak = int(np.argmax(Q))',
       '',
-      '# ─── Plot (real data)',
-      'fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(9, 5.2), sharex=True,',
-      '                                gridspec_kw={"height_ratios":[3,1]})',
-      'ax1.fill_between(days, 0, Q, color="#0072b2", alpha=0.15)',
-      'ax1.plot(days, Q,    color="#0072b2", lw=1.4, label="Observed Q")',
-      'ax1.plot(days, base, color="#007a5a", lw=1.4, ls="--", label=f"Baseflow (LH α={ALPHA})")',
-      'ax1.fill_between(days, base, Q, color="#0072b2", alpha=0.18, label="Quickflow")',
-      'ax1.set_ylabel("Q (m³/s)")',
-      'ax1.set_title(f"USGS {GAUGE} · {NAME} · observed data · BFI = {BFI:.3f}", color="#1b2430", fontsize=11)',
-      'ax1.legend(loc="upper right", framealpha=0.9, fontsize=9)',
-      'ax2.bar(days, P_MM, width=1.0, color="#3b8cc0")',
-      'ax2.set_xlabel(f"Day of water year (day 0 = {START})"); ax2.set_ylabel("P (mm/day)")',
-      'ax2.invert_yaxis()',
-      'plt.tight_layout()',
+      '# ─── Plot (real data): rain hangs from the top, flow below, one time axis in months',
+      'fig, (ax_p, ax_q) = plt.subplots(2, 1, figsize=(10, 6), sharex=True,',
+      '                                 gridspec_kw={"height_ratios":[1, 3], "hspace":0.08})',
+      'ax_p.bar(days, P_MM, width=1.0, color="#3b8cc0")',
+      'ax_p.invert_yaxis()',
+      'ax_p.set_ylabel("P (mm/day)")',
+      'ax_p.set_title(f"{NAME} (USGS {GAUGE}) · observed, {dates[0]} to {dates[-1]}", fontsize=13, loc="left")',
+      'ax_q.fill_between(days, base_mm, Q_MM, color="#0072b2", alpha=0.22, label="Quickflow")',
+      'ax_q.plot(days, Q_MM,    color="#0072b2", lw=1.6, label="Observed streamflow")',
+      'ax_q.plot(days, base_mm, color="#007a5a", lw=1.6, ls="--", label=f"Baseflow (Lyne–Hollick, α = {ALPHA})")',
+      'ax_q.set_ylim(bottom=0)',
+      'ax_q.set_ylabel("Q (mm/day)")',
+      'ax_q.secondary_yaxis("right", functions=(lambda mm: mm / MM_DAY_PER_M3S, lambda m3s: m3s * MM_DAY_PER_M3S)).set_ylabel("Q (m³/s)")',
+      'ax_q.set_xticks(month_starts)',
+      'ax_q.set_xticklabels([MONTHS[dates[i].month - 1] for i in month_starts])',
+      'ax_q.set_xlim(0, len(Q) - 1)',
+      'ax_q.set_xlabel(f"Water year {dates[-1].year}")',
+      'ax_q.legend(loc="upper right")',
+      'for ax in (ax_p, ax_q):',
+      '    ax.grid(axis="y", color="#1b2430", alpha=0.10)',
+      'fig.subplots_adjust(left=0.08, right=0.92, top=0.93, bottom=0.10)',
       '',
       'print(f"Gauge        : {GAUGE}  {NAME}")',
-      'print(f"Source file  : {SOURCE_MEMBER}  (sha256 {SOURCE_SHA256[:16]}...)")',
-      'print(f"Period       : {START} + {len(Q)} days (observed; CAMELS-US v1.2)")',
-      'print(f"Mean Q       : {Q.mean():.3f} m3/s  ({Q_MM.mean():.3f} mm/day)")',
-      'print(f"Peak Q       : {Q.max():.2f} m3/s   (day {int(np.argmax(Q))})")',
+      'print(f"Period       : {dates[0]} to {dates[-1]}  ({len(Q)} days, observed; CAMELS-US v1.2)")',
+      'print(f"Mean Q       : {Q.mean():.3f} m3/s  ({Q_MM.mean():.3f} mm/day over {AREA_KM2} km2)")',
+      'print(f"Peak Q       : {Q.max():.2f} m3/s  ({Q_MM.max():.2f} mm/day) on {dates[i_peak]}")',
       'print(f"Total P      : {P_MM.sum():.0f} mm   Total Q: {Q_MM.sum():.0f} mm   Q/P = {Q_MM.sum()/P_MM.sum():.3f}")',
       'print(f"BFI (LH)     : {BFI:.3f}   this water year only")',
-      'print(f"BFI (CAMELS) : {BFI_CAMELS:.3f}   20-year CAMELS signature (differs: period and implementation)")',
-      'print(f"USGS QC      : {len(Q) - QC_ESTIMATED_DAYS} days approved (A), {QC_ESTIMATED_DAYS} approved-estimated (A:e), 0 missing")'
+      'print(f"BFI (CAMELS) : {BFI_CAMELS:.3f}   CAMELS value for 1989-2009 (another period; filter settings can differ too)")',
+      'print(f"USGS flags   : {len(Q) - QC_ESTIMATED_DAYS} days approved, {QC_ESTIMATED_DAYS} approved as estimates, 0 missing")'
     ].join('\n');
+  }
+  /* Everything the section-6 chart and summary show, computed from one gauge record of the bundled data. */
+  function realYear(g) {
+    var CFS = 0.028316846592, mmPer = 86400 / (g.area_km2 * 1e6) * 1000;
+    var q = g.q_cfs.map(function (v) { return v * CFS; }), qmm = q.map(function (v) { return v * mmPer; });
+    var base = lyneHollick(q, 0.925), basemm = base.map(function (v) { return v * mmPer; });
+    var n = q.length, i, sq = 0, sp = 0, sqmm = 0, ipk = 0;
+    for (i = 0; i < n; i++) { sq += q[i]; sqmm += qmm[i]; sp += g.prcp_mm_day[i]; if (q[i] > q[ipk]) ipk = i; }
+    var t0 = Date.UTC(+g.start.slice(0, 4), +g.start.slice(5, 7) - 1, +g.start.slice(8, 10));
+    var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    function date(k) { var d = new Date(t0 + k * 86400000); return { y: d.getUTCFullYear(), m: d.getUTCMonth(), d: d.getUTCDate() }; }
+    function dateText(k) { var d = date(k); return d.d + ' ' + MON[d.m] + ' ' + d.y; }
+    var months = [];
+    for (i = 0; i < n; i++) { var d = date(i); if (d.d === 1) months.push({ i: i, label: MON[d.m] }); }
+    return { n: n, q: q, qmm: qmm, basemm: basemm, p: g.prcp_mm_day, months: months, dateText: dateText, mmPer: mmPer,
+             meanQ: sq / n, meanQmm: sqmm / n, iPeak: ipk, peakQ: q[ipk], peakQmm: qmm[ipk], totalP: sp, totalQ: sqmm,
+             ratio: sqmm / sp, bfi: baseflowIndex(q, base), estimated: g.estimated_idx.length, waterYear: date(n - 1).y };
   }
   /*@@CORE2-END@@*/
 
@@ -2029,14 +2129,115 @@ function baseflowIndex(Q, base) {
     var select = document.getElementById('gaugeSelect');
     var src = document.getElementById('pySource');
     var facts = document.getElementById('gaugeFacts');
+    var wrap = document.getElementById('realWrap'), svg = document.getElementById('realSvg'), tip = document.getElementById('realTip');
+    var MONO = 'JetBrains Mono,monospace', SANS = 'Poppins,sans-serif';
+    function txt(attrs, str) { var e = mkSvg('text', attrs); e.textContent = str; return e; }
+    function esc(v) { return String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
+    var hover = null;
+
+    function drawReal(g) {
+      var R = realYear(g);
+      /* the drawing is sized to the space it gets, so its text stays readable on a narrow panel */
+      var W = Math.max(360, Math.min(900, Math.round(wrap.clientWidth - 32) || 900)), H = W < 600 ? 360 : 420;
+      var small = W < 600, fs = small ? 11 : 12;
+      var padL = small ? 46 : 58, padR = small ? 46 : 58, padT = 16, padB = 44;
+      var plotW = W - padL - padR, plotH = H - padT - padB, rainH = Math.round(plotH * 0.27);
+      svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+      svg.innerHTML = '';
+      var AX = niceAxis(Math.max.apply(null, R.qmm), 6), PX = niceAxis(Math.max.apply(null, R.p), 3);
+      var qTop = padT + rainH + 14;                         /* flow is drawn below the rain band */
+      function xOf(i) { return padL + i / (R.n - 1) * plotW; }
+      function yOf(v) { return padT + plotH - v / AX.max * (padT + plotH - qTop); }
+      function rOf(v) { return v / PX.max * rainH; }
+      AX.ticks.forEach(function (v) {
+        svg.appendChild(mkSvg('line', { x1: padL, y1: yOf(v), x2: padL + plotW, y2: yOf(v), stroke: 'var(--hy-grid)', 'stroke-width': '1' }));
+        svg.appendChild(txt({ x: padL - 8, y: yOf(v) + 4, 'text-anchor': 'end', 'font-family': MONO, 'font-size': fs, fill: 'var(--hy-fg-muted)' }, tickLabel(v, AX.step)));
+      });
+      PX.ticks.forEach(function (v) {
+        svg.appendChild(mkSvg('line', { x1: padL + plotW, y1: padT + rOf(v), x2: padL + plotW + 4, y2: padT + rOf(v), stroke: 'var(--hy-axis)', 'stroke-width': '1' }));
+        svg.appendChild(txt({ x: padL + plotW + 8, y: padT + rOf(v) + 4, 'text-anchor': 'start', 'font-family': MONO, 'font-size': fs, fill: 'var(--hy-fg-muted)' }, tickLabel(v, PX.step)));
+      });
+      R.months.forEach(function (m) {
+        svg.appendChild(mkSvg('line', { x1: xOf(m.i), y1: padT + plotH, x2: xOf(m.i), y2: padT + plotH + 5, stroke: 'var(--hy-axis)', 'stroke-width': '1' }));
+        svg.appendChild(txt({ x: xOf(m.i) + (xOf(30) - xOf(0)) / 2, y: padT + plotH + 18, 'text-anchor': 'middle', 'font-family': MONO, 'font-size': fs, fill: 'var(--hy-fg-muted)' }, m.label));
+      });
+      svg.appendChild(mkSvg('path', { d: 'M' + padL + ',' + padT + ' V' + (padT + plotH) + ' H' + (padL + plotW) + ' M' + padL + ',' + padT + ' H' + (padL + plotW) + ' V' + (padT + rainH), fill: 'none', stroke: 'var(--hy-axis)', 'stroke-width': '1' }));
+      svg.appendChild(txt({ x: padL + plotW / 2, y: H - 6, 'text-anchor': 'middle', 'font-family': SANS, 'font-size': fs, fill: 'var(--hy-fg)' }, 'Water year ' + R.waterYear + ' (' + R.dateText(0) + ' to ' + R.dateText(R.n - 1) + ')'));
+      var yMid = (qTop + padT + plotH) / 2;
+      svg.appendChild(txt({ x: 13, y: yMid, 'text-anchor': 'middle', 'font-family': SANS, 'font-size': fs, fill: 'var(--hy-fg)', transform: 'rotate(-90 13 ' + yMid + ')' }, 'Streamflow Q (mm/day)'));
+      svg.appendChild(txt({ x: W - 11, y: padT + rainH / 2, 'text-anchor': 'middle', 'font-family': SANS, 'font-size': fs, fill: 'var(--hy-fg)', transform: 'rotate(90 ' + (W - 11) + ' ' + (padT + rainH / 2) + ')' }, small ? 'P (mm/day)' : 'Rain P (mm/day)'));
+      /* precipitation, hanging from the top axis */
+      var bw = Math.max(0.8, plotW / R.n), rain = '';
+      for (var i = 0; i < R.n; i++) if (R.p[i] > 0) rain += 'M' + (xOf(i) - bw / 2).toFixed(1) + ',' + padT + ' h' + bw.toFixed(2) + ' v' + rOf(R.p[i]).toFixed(1) + ' h-' + bw.toFixed(2) + ' Z ';
+      svg.appendChild(mkSvg('path', { d: rain, fill: 'var(--hy-rain)' }));
+      /* quickflow area, total flow, baseflow */
+      var dQ = '', dB = '', dF = '';
+      for (var i = 0; i < R.n; i++) { dQ += (i ? 'L' : 'M') + xOf(i).toFixed(1) + ',' + yOf(R.qmm[i]).toFixed(1) + ' '; dB += (i ? 'L' : 'M') + xOf(i).toFixed(1) + ',' + yOf(R.basemm[i]).toFixed(1) + ' '; }
+      dF = dQ; for (var i = R.n - 1; i >= 0; i--) dF += 'L' + xOf(i).toFixed(1) + ',' + yOf(R.basemm[i]).toFixed(1) + ' ';
+      svg.appendChild(mkSvg('path', { d: dF + 'Z', fill: 'var(--hy-accent-line)' }));
+      svg.appendChild(mkSvg('path', { d: dQ, fill: 'none', stroke: 'var(--hy-series-1)', 'stroke-width': '1.8', 'stroke-linejoin': 'round' }));
+      svg.appendChild(mkSvg('path', { d: dB, fill: 'none', stroke: 'var(--base)', 'stroke-width': '1.8', 'stroke-dasharray': '6 3' }));
+      /* days USGS marks as estimated: a strip under the time axis line */
+      var est = '', idx = g.estimated_idx;
+      for (var k = 0; k < idx.length; k++) est += 'M' + (xOf(idx[k]) - bw / 2).toFixed(1) + ',' + (padT + plotH + 1) + ' h' + (bw + 0.3).toFixed(2) + ' v4 h-' + (bw + 0.3).toFixed(2) + ' Z ';
+      if (est) svg.appendChild(mkSvg('path', { d: est, fill: 'var(--hy-warn)' }));
+      /* the peak */
+      var px = xOf(R.iPeak), py = yOf(R.peakQmm), right = R.iPeak < R.n * 0.6;
+      svg.appendChild(mkSvg('circle', { cx: px, cy: py, r: 4.5, fill: 'var(--hy-bg)', stroke: 'var(--hy-series-1)', 'stroke-width': '2' }));
+      svg.appendChild(txt({ x: px + (right ? 9 : -9), y: py + 4, 'text-anchor': right ? 'start' : 'end', 'font-family': SANS, 'font-size': fs, fill: 'var(--hy-fg)' },
+        'peak ' + R.peakQmm.toFixed(1) + ' mm/day, ' + R.dateText(R.iPeak)));
+      var hl = mkSvg('line', { x1: 0, y1: padT, x2: 0, y2: padT + plotH, stroke: 'var(--hy-axis)', 'stroke-width': '1', opacity: '0' });
+      var hd = mkSvg('circle', { cx: 0, cy: 0, r: 4, fill: 'var(--hy-bg)', stroke: 'var(--hy-series-1)', 'stroke-width': '2', opacity: '0' });
+      svg.appendChild(hl); svg.appendChild(hd);
+      hover = { R: R, W: W, H: H, padL: padL, plotW: plotW, xOf: xOf, yOf: yOf, hl: hl, hd: hd };
+
+      document.getElementById('realCaption').textContent =
+        g.name + ' (USGS ' + g.gauge_id + '), ' + R.dateText(0) + ' to ' + R.dateText(R.n - 1) + ': observed daily streamflow in mm/day with its Lyne–Hollick baseflow (dashed), ' +
+        'and basin precipitation as bars hanging from the top. The largest daily flow is ' + R.peakQmm.toFixed(1) + ' mm/day on ' + R.dateText(R.iPeak) +
+        '; over the year ' + R.totalQ.toFixed(0) + ' mm left as streamflow out of ' + R.totalP.toFixed(0) + ' mm of precipitation.';
+      var approved = R.n - R.estimated;
+      document.getElementById('realSummary').innerHTML = [
+        ['Gauge', esc(g.name) + '<br>USGS <b>' + esc(g.gauge_id) + '</b> · basin area <b>' + g.area_km2 + '</b> km²'],
+        ['Period', R.dateText(0) + ' to ' + R.dateText(R.n - 1) + ' (<b>' + R.n + '</b> days, water year ' + R.waterYear + ')'],
+        ['Mean flow', '<b>' + R.meanQ.toFixed(1) + '</b> m³/s, which is <b>' + R.meanQmm.toFixed(2) + '</b> mm/day over the basin'],
+        ['Peak flow', '<b>' + R.peakQ.toFixed(1) + '</b> m³/s (<b>' + R.peakQmm.toFixed(1) + '</b> mm/day) on ' + R.dateText(R.iPeak)],
+        ['Rain and runoff', 'P <b>' + R.totalP.toFixed(0) + '</b> mm, Q <b>' + R.totalQ.toFixed(0) + '</b> mm, so Q/P = <b>' + R.ratio.toFixed(2) + '</b> for this year.' +
+          (R.ratio > 0.9 ? ' A ratio this close to 1 would leave almost nothing for evaporation. One possible reason, not tested here: a basin-average precipitation estimate can be too low in steep, wet terrain. Read the ratio with care.' : '')],
+        ['Baseflow index', '<b>' + R.bfi.toFixed(3) + '</b> for this one water year. CAMELS lists <b>' + g.baseflow_index.toFixed(3) + '</b> for 1989 to 2009. A different period and different filter settings can both move the index.'],
+        ['Data quality', '<b>' + approved + '</b> daily values carry the USGS flag "approved", <b>' + R.estimated + '</b> are "approved, estimated" (marked under the time axis), none are missing.']
+      ].map(function (r) { return '<div><dt>' + r[0] + '</dt><dd>' + r[1] + '</dd></div>'; }).join('');
+      document.getElementById('realDetails').innerHTML =
+        'Source: CAMELS-US v1.2 (Newman et al., 2015; Addor et al., 2017). Streamflow is the USGS daily mean in cubic feet per second, converted with 1 cfs = 0.028316846592 m³/s; ' +
+        'mm/day = m³/s × 86 400 s ÷ basin area. Precipitation is the Daymet basin mean in mm/day. The quality flags are the USGS flags kept by CAMELS.<br>' +
+        'Flow file in the archive: <code>' + esc(g.source_member) + '</code><br>sha256 of that file: <code>' + esc(g.source_sha256) + '</code>';
+    }
+    svg.addEventListener('mousemove', function (ev) {
+      if (!hover) return;
+      var rect = svg.getBoundingClientRect(), R = hover.R;
+      var i = Math.round(((ev.clientX - rect.left) / rect.width * hover.W - hover.padL) / hover.plotW * (R.n - 1));
+      if (i < 0 || i >= R.n) { hover.hl.setAttribute('opacity', '0'); hover.hd.setAttribute('opacity', '0'); tip.classList.remove('show'); return; }
+      var hx = hover.xOf(i), hy = hover.yOf(R.qmm[i]);
+      hover.hl.setAttribute('x1', hx); hover.hl.setAttribute('x2', hx); hover.hl.setAttribute('opacity', '1');
+      hover.hd.setAttribute('cx', hx); hover.hd.setAttribute('cy', hy); hover.hd.setAttribute('opacity', '1');
+      tip.style.left = (16 + hx / hover.W * rect.width) + 'px'; tip.style.top = (16 + hy / hover.H * rect.height) + 'px';
+      tip.innerHTML = R.dateText(i) + '<br>Q = ' + R.qmm[i].toFixed(2) + ' mm/day (' + R.q[i].toFixed(1) + ' m³/s)<br>P = ' + R.p[i].toFixed(1) + ' mm/day';
+      tip.classList.add('show');
+    });
+    svg.addEventListener('mouseleave', function () {
+      if (hover) { hover.hl.setAttribute('opacity', '0'); hover.hd.setAttribute('opacity', '0'); }
+      tip.classList.remove('show');
+    });
+
     function refresh() {
       var g = CAMELS[select.value];
       src.textContent = buildPySource(g);
-      facts.textContent = 'CAMELS attributes: area ' + g.area_km2 + ' km², mean precipitation ' + g.p_mean_mm_day.toFixed(2) +
-        ' mm/day, snow fraction ' + g.frac_snow.toFixed(2) + ', aridity (PET/P) ' + g.aridity.toFixed(2) + ', baseflow index ' + g.baseflow_index.toFixed(3) +
-        ' (1989–2009). Water year ' + g.start + ' to ' + g.end + '.';
+      facts.textContent = 'Long-term CAMELS attributes (1989 to 2009): mean precipitation ' + g.p_mean_mm_day.toFixed(2) +
+        ' mm/day, snow fraction ' + g.frac_snow.toFixed(2) + ', aridity (PET/P) ' + g.aridity.toFixed(2) + ', baseflow index ' + g.baseflow_index.toFixed(3) + '.';
+      drawReal(g);
     }
     refresh();
+    var rz = null;
+    window.addEventListener('resize', function () { clearTimeout(rz); rz = setTimeout(function () { drawReal(CAMELS[select.value]); }, 150); });
     select.addEventListener('change', function () {
       refresh();
       if (window.aihydro && window.aihydro.rewriteCell) {
