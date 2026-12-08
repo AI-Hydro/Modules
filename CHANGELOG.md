@@ -2,6 +2,22 @@
 
 All notable changes to the learning modules. Versions are per module (`manifest.json` and the manifest embedded in `module.html` carry the same number).
 
+## 2026-12-08 — watershed-runoff: figures that look like the thing they describe
+
+Owner review 2026-12-08: the section 1 schematic mixed a valley cross-section with a plan-view stream network that ended at an "outlet" below ground, and the synthetic terrain was a smooth bowl whose D8 streams formed a U. The two Python cells are unchanged.
+
+### watershed-runoff 0.5.0 → 0.5.1
+- **Section 1 shows a real watershed in one view.** The hand-drawn schematic is replaced by the plan view of the Fish River basin (the baked image of section 5, drawn again on a canvas, so the page holds one copy), with the divide, the streams and the outlet named on it. The points the leaders touch are read from the scene data (outlet cell, basin mask, channel lines). The elevation credit is the one already in Sources.
+- **The SYNTHETIC terrain is a landscape.** `makeDEM` no longer evaluates a bowl formula. It builds the surface from the slope-area rule of river networks: each cell stands above the cell it drains to by distance × 0.45 × (cells draining through it)^−0.45; starting from a cone around the outlet plus seeded noise, the page routes it with the shared D8, rebuilds the heights from that network and repeats 12 times. The result has branching valleys and ridges, no pits, and all 1,024 cells still drain to the one outlet on the south edge, so the area used by the design cells (92.16 ha) and the checkpoint is unchanged. Deterministic (fixed seed); still labelled SYNTHETIC, synthetic metres, 30 m cells.
+- **Maps of that terrain.** The drop-rain map of section 4 is drawn as shaded relief on the colour-vision-safe scale (it was a faint teal ramp), at 640 px instead of 360, with the streams as connected lines that widen downstream instead of dots; the plain-browser relief map of section 2 draws the same lines, and the 3-D surface takes the same colour scale. The stream threshold is 25 cells (was 60) and the text and legend read it from the code.
+- The stored figures of the two design cells are no longer cut by the preview's 320 px output cap.
+- Wording: "Every point on land belongs to exactly one watershed" now says "once the outlet is chosen"; the sections that described a horseshoe and a central channel describe what is drawn; the Dependencies line no longer lists library versions and internals; the handbook reference no longer points at a repository file.
+- Tests: the terrain has no pits and one outlet and filling still removes a pit dug into it; the stream network has several heads and junctions, and channel slopes are less than half the hillslope slopes.
+- Not checked here: the 3-D view of section 2 needs the AI-Hydro preview with WebGL; only its vertex colours changed.
+
+### Course intro-to-hydrology 0.4.3 → 0.4.4
+- Version follows the lesson above; no course content change.
+
 ## 2026-11-30 — Contributor path tested end to end
 
 A new standalone lesson was written as an outside contributor would, by following CONTRIBUTING.md literally in a scratch copy (the test lesson is not in the repository). What that found, and what changed. No lesson content changed; module versions are unchanged.

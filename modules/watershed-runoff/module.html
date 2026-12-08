@@ -12,7 +12,7 @@
 {
   "id": "watershed-runoff",
   "title": "The Watershed: Where Rain Becomes Runoff",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "authors": [
     {
       "name": "Mohammad Galib",
@@ -110,6 +110,8 @@ a { color:var(--hy-link); text-decoration:none; border-bottom:1px solid var(--hy
 .terrain-wrap canvas[hidden] { display:none; }
 .terrain-hint { position:absolute; bottom:14px; right:14px; background:var(--hy-plate-shade); border:1px solid var(--hy-plate-edge); border-radius:10px; padding:6px 12px; font-size:12px; color:var(--hy-plate-muted); pointer-events:none; }
 
+/* a stored figure is shown whole (the preview caps cell output at 320 px) */
+.aihydro-cell .aihydro-output:has(.aihydro-static-figure) { max-height:none; }
 /* Real basin (Fish River): 3-D canvas under a poster that is shown until the first 3-D frame is drawn */
 .real-wrap { position:relative; height:440px; border-radius:20px; overflow:hidden; background:var(--hy-plate); border:1px solid var(--hy-border); }
 .real-wrap canvas[data-aihydro-scene3d] { position:absolute; inset:0; width:100%; height:100%; min-height:0; border:0; border-radius:0; }
@@ -444,11 +446,16 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 <!-- §1 CONCEPT -->
 <div id="sec-concept" class="wide card glow" data-aihydro-editable="prose">
   <h2>1 · What is a watershed?</h2>
-  <p>A <strong>watershed</strong> (also called a <em>catchment</em> or <em>drainage basin</em>) is the area of land that drains to a single outlet — a stream gauge, a lake, or a river mouth. Every point on land belongs to exactly one watershed.</p>
+  <p>A <strong>watershed</strong> (also called a <em>catchment</em> or <em>drainage basin</em>) is the area of land that drains to a single outlet — a stream gauge, a lake, or a river mouth. Once the outlet is chosen, every point on land is either inside its watershed or outside it.</p>
   <p>The outer boundary is the <strong>divide</strong>: a ridge line along which any raindrop on one side eventually flows one way, and a drop on the other side flows the opposite way. The divide follows the highest topographic points surrounding the catchment.</p>
 
-  <div class="grid2" style="margin-top:18px;">
-    <div class="concept-card">
+  <div class="grid2" style="margin-top:18px;align-items:start;">
+    <figure style="margin:0;">
+      <canvas id="conceptMap" width="696" height="918" role="img" aria-label="Map of a real watershed seen from above, the Fish River basin in Maine, as shaded relief. A white dashed line, the divide, runs along the ridges around the basin. Cyan stream lines lie in the valleys, join one another and leave the basin at one point, the outlet, marked by a ring at the stream gauge on the north-west side." style="width:100%;max-width:440px;display:block;margin:0 auto;border-radius:14px;background:var(--hy-plate);"></canvas>
+      <figcaption style="font-size:12px;color:var(--muted);margin-top:8px;text-align:center;">A real watershed from above: the Fish River basin, Maine (USGS gauge 01013500). Elevation from the Copernicus GLO-30 model (see Sources); the streams are derived from it. §5 lets you explore this basin.</figcaption>
+    </figure>
+    <div>
+      <div class="concept-card">
       <div class="concept-icon">🏔️</div>
       <div class="concept-title">The Divide</div>
       <p style="font-size:14px;">A continuous ridge line forming the outer boundary. Defined entirely by <strong>topography</strong> — extractable from a DEM without any surveying.</p>
@@ -457,7 +464,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
         The divide is a line of zero cross-divide slope. Water on the divide is in unstable equilibrium — it could go either way.
       </div>
     </div>
-    <div class="concept-card">
+      <div class="concept-card" style="margin-top:16px;">
       <div class="concept-icon">🌊</div>
       <div class="concept-title">The Outlet</div>
       <p style="font-size:14px;">The single point where all water leaving the watershed is measured. Change the outlet location → change the watershed boundary.</p>
@@ -466,52 +473,28 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
         Watersheds are nested: every tributary has its own sub-catchment. They stack like Russian dolls up to the largest basin.
       </div>
     </div>
-  </div>
-
-  <!-- Watershed concept SVG -->
-  <div style="margin:22px 0;background:var(--mid);border:1px solid var(--border);border-radius:18px;padding:18px;">
-    <svg viewBox="0 0 700 260" role="img" aria-label="Watershed concept diagram" style="width:100%;height:auto;">
-      <rect x="0" y="0" width="700" height="260" fill="var(--hy-plate)"/>
-      <polygon points="0,180 700,180 700,260 0,260" fill="var(--hy-plate-ground)"/>
-      <polygon points="0,180 0,60 200,100 280,180" fill="var(--hy-plate-ridge)"/>
-      <polygon points="700,180 700,60 500,100 420,180" fill="var(--hy-plate-ridge)"/>
-      <polygon points="200,100 280,60 350,40 420,60 500,100 350,80" fill="var(--hy-plate-crest)"/>
-      <polyline points="0,60 200,100 280,60 350,40 420,60 500,100 700,60" stroke="var(--hy-plate-stream)" stroke-width="2.5" fill="none" stroke-dasharray="8 4" opacity="0.85"/>
-      <path d="M 350,75 Q 340,120 330,160 Q 320,195 310,230" stroke="var(--hy-plate-blue)" stroke-width="3" fill="none" opacity="0.9"/>
-      <path d="M 280,130 Q 300,155 315,185" stroke="var(--hy-plate-blue)" stroke-width="2" fill="none" opacity="0.7"/>
-      <path d="M 420,130 Q 390,160 350,190 Q 325,210 310,230" stroke="var(--hy-plate-blue)" stroke-width="2" fill="none" opacity="0.7"/>
-      <circle cx="310" cy="232" r="7" fill="var(--hy-plate-stream)" opacity="0.9"/>
-      <text x="322" y="237" font-family="Poppins,sans-serif" font-size="12" fill="var(--hy-plate-stream)" font-weight="700">Outlet (gauge)</text>
-      <text x="350" y="28" text-anchor="middle" font-family="Poppins,sans-serif" font-size="13" fill="var(--hy-plate-stream)" font-weight="700" opacity="0.9">— — watershed divide — —</text>
-      <polygon points="200,100 280,60 350,40 420,60 500,100 420,180 280,180" fill="var(--hy-plate-tint)"/>
-      <g fill="var(--hy-plate-blue)" opacity="0.55">
-        <ellipse cx="150" cy="90" rx="2.5" ry="5"/><ellipse cx="180" cy="110" rx="2" ry="4.5"/>
-        <ellipse cx="450" cy="85" rx="2.5" ry="5"/><ellipse cx="480" cy="108" rx="2" ry="4.5"/>
-        <ellipse cx="320" cy="65" rx="2.5" ry="5"/><ellipse cx="370" cy="58" rx="2" ry="4"/>
-      </g>
-    </svg>
-    <p style="text-align:center;font-size:12px;color:var(--muted);margin-top:8px;">Cyan dashed = watershed divide · Blue = stream network · Circle = measurement outlet</p>
+    </div>
   </div>
 </div>
 
 <!-- §2 3-D TERRAIN -->
 <div id="sec-terrain" class="wide card" data-aihydro-editable="prose">
   <h2>2 · Orbit a SYNTHETIC watershed in 3-D</h2>
-  <p>A procedurally generated (formula-built, not surveyed) <strong>horseshoe catchment</strong> — ridges on three sides, a single outlet on the south edge, at its lowest edge cell. <strong id="orbitHelp">Drag to orbit · scroll to zoom · right-drag to pan.</strong></p>
+  <p>A <strong>SYNTHETIC catchment</strong>, built by a rule and not surveyed: valleys that branch like a tree, ridges between them, and one outlet on the south edge. The rule is the one river networks follow, slopes are gentle where much water collects and steep on the hillslopes, so the streams D8 finds here look like streams. <strong id="orbitHelp">Drag to orbit · scroll to zoom · right-drag to pan.</strong></p>
 
   <div class="terrain-wrap">
-    <canvas data-aihydro-scene3d id="terrainCanvas" role="img" aria-label="3-D view of the SYNTHETIC horseshoe watershed: ridges on three sides, one central channel draining to a single outlet on the south edge" aria-describedby="terrainDesc"></canvas>
-    <canvas id="terrainFallback" width="640" height="640" hidden role="img" aria-label="Shaded-relief map of the SYNTHETIC horseshoe watershed viewed from above: ridges on three sides, one central channel draining to a single outlet on the south edge" aria-describedby="terrainDesc"></canvas>
+    <canvas data-aihydro-scene3d id="terrainCanvas" role="img" aria-label="3-D view of the SYNTHETIC watershed: branching valleys separated by ridges, draining to a single outlet on the south edge" aria-describedby="terrainDesc"></canvas>
+    <canvas id="terrainFallback" width="640" height="640" hidden role="img" aria-label="Shaded-relief map of the SYNTHETIC watershed viewed from above: branching valleys separated by ridges, draining to a single outlet on the south edge" aria-describedby="terrainDesc"></canvas>
     <div class="terrain-hint" id="terrainHint">🖱 Drag · Scroll · Right-drag</div>
   </div>
 
-  <p id="terrainDesc" class="hydro-sr-only">Text description of the 3-D view: the surface is a 32 by 32 cell horseshoe-shaped catchment. Elevation is lowest along a central channel that runs north to south and highest on the ridges to the west, north and east. The stream network branches like a tree and leaves the model at one outlet on the south edge. The 2-D map in section 4 shows the same terrain and can be explored with the keyboard.</p>
+  <p id="terrainDesc" class="hydro-sr-only">Text description of the 3-D view: the surface is a 32 by 32 cell catchment that rises away from one outlet in the middle of the south edge. Several valleys run down to that outlet and join on the way, with ridges between them; the ground is highest along the far edges. The stream network branches like a tree and leaves the model at the outlet. The 2-D map in section 4 shows the same terrain and can be explored with the keyboard.</p>
   <div style="margin-top:16px;">
-    <p>Colour: <span style="color:var(--hy-series-3);">■</span> green-teal = valleys · <span style="color:var(--hy-link);">■</span> blue = mid-slope · <span style="color:var(--hy-axis);">■</span> white = ridges. Cyan lines are the stream network derived from flow accumulation (cells with at least 60 cells draining through them — an arbitrary threshold), converging to the outlet at bottom-centre.</p>
+    <p>Colour runs from dark purple (low) through green to yellow (high), the same scale as the maps below. Cyan lines are the stream network derived from flow accumulation: cells with at least <span class="stream-min">25</span> cells draining through them. That threshold is a choice; a lower one draws more and shorter streams.</p>
   </div>
   <div class="callout">
     <span class="callout-label">Look for</span>
-    Rotate to look straight down. The drainage network forms a <strong>dendritic</strong> (tree-like) pattern — tributaries branch outward from the main channel, matching the ridge that defines the divide.
+    Rotate to look straight down. The drainage network forms a <strong>dendritic</strong> (tree-like) pattern: small tributaries join into larger ones on the way to the outlet, and every ridge between two valleys is a divide between their sub-catchments.
   </div>
 </div>
 
@@ -570,25 +553,25 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 <!-- §4 DROP-RAIN SIM -->
 <div id="sec-sim" class="wide card glow" data-aihydro-editable="prose">
   <h2>4 · Drop virtual rain — trace the D8 flow path</h2>
-  <p><strong>Click any cell</strong> on the elevation map to drop a virtual raindrop. The D8 flow path (white) runs to the outlet (cyan circle, south edge) and the amber cells are the <strong>contributing area</strong> of the clicked cell — the watershed you would get by moving the outlet there. Cyan dots are the stream network. Click <em>Show whole watershed</em> to see the area drained by the real outlet.</p>
+  <p><strong>Click any cell</strong> on the elevation map to drop a virtual raindrop. The D8 flow path (white) runs to the outlet (cyan circle, south edge) and the amber cells are the <strong>contributing area</strong> of the clicked cell — the watershed you would get by moving the outlet there. Cyan lines are the stream network. Click <em>Show whole watershed</em> to see the area drained by the real outlet.</p>
 
   <div class="grid2">
     <div>
       <div class="routing-wrap">
-        <canvas id="routingCanvas" width="360" height="360" tabindex="0" role="application" aria-label="Elevation map of the SYNTHETIC watershed, 32 by 32 cells. Arrow keys move the cursor cell, Shift plus an arrow moves four cells, Enter or Space drops a raindrop and traces its flow path. You can also click." aria-describedby="cursorMsg flowMsg"></canvas>
+        <canvas id="routingCanvas" width="640" height="640" tabindex="0" role="application" aria-label="Elevation map of the SYNTHETIC watershed, 32 by 32 cells. Arrow keys move the cursor cell, Shift plus an arrow moves four cells, Enter or Space drops a raindrop and traces its flow path. You can also click." aria-describedby="cursorMsg flowMsg"></canvas>
       </div>
       <p id="cursorMsg" role="status" aria-live="polite" style="font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--muted);margin:8px 0 0;min-height:1.4em;">Focus the map and use the arrow keys to move the cursor.</p>
       <div class="routing-legend">
-        <div class="legend-item"><div class="legend-swatch" style="background:linear-gradient(90deg,var(--hy-plate-ramp-lo),var(--hy-plate-ok));"></div><span>Low → High elev.</span></div>
+        <div class="legend-item"><div class="legend-swatch" id="elevSwatch" style="width:42px;"></div><span>Low → high elevation</span></div>
         <div class="legend-item"><div class="legend-swatch" style="background:var(--hy-plate-path);"></div><span>Flow path</span></div>
         <div class="legend-item"><div class="legend-swatch" style="background:var(--hy-plate-area);"></div><span>Contributing area</span></div>
-        <div class="legend-item"><div class="legend-swatch" style="background:var(--hy-plate-stream-soft);"></div><span>Stream (≥ 60 cells)</span></div>
+        <div class="legend-item"><div class="legend-swatch" style="background:var(--hy-plate-stream);"></div><span>Stream (≥ <span class="stream-min">25</span> cells drain through)</span></div>
         <div class="legend-item"><div class="legend-swatch" style="background:var(--hy-plate-drop);border-radius:50%;width:12px;height:12px;"></div><span>Drop point</span></div>
       </div>
       <button type="button" class="run-btn" id="showWatershed" style="margin-top:10px;">Show whole watershed</button>
     </div>
     <div>
-      <p style="margin-bottom:14px;">The DEM is a formula, so its units are a convention: elevations are in synthetic metres and cells are assumed 30 m. Nothing here is a real place.</p>
+      <p style="margin-bottom:14px;">The terrain is built by a rule, so its units are a convention: elevations are in synthetic metres and cells are assumed 30 m. Nothing here is a real place; §5 does the same on a real basin.</p>
       <div class="stat-row" id="statRow">
         <div class="stat-chip"><div class="stat-label">Path cells</div><div class="stat-val" id="statPath">—</div></div>
         <div class="stat-chip"><div class="stat-label">Elev drop (m, synthetic)</div><div class="stat-val" id="statDrop">—</div></div>
@@ -597,7 +580,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
       </div>
       <div class="callout" style="margin-top:14px;">
         <span class="callout-label">Try this</span>
-        Click near the top ridge: the path sweeps into the central channel before running to the outlet. Click a stream cell and the contributing area jumps to a whole sub-basin. Elevation drop is measured on the depression-filled surface the router actually uses.
+        Click on a ridge near the top edge: the path runs down the hillslope into the nearest valley and follows the stream to the outlet. Click a stream cell and the contributing area jumps to a whole sub-basin; click just across a ridge and a different sub-basin lights up. Elevation drop is measured on the depression-filled surface the router actually uses.
       </div>
       <div id="flowMsg" role="status" aria-live="polite" style="font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--muted);margin-top:10px;min-height:1.4em;"></div>
     </div>
@@ -783,16 +766,16 @@ ax.legend(); plt.tight_layout()</pre>
     <li><em>Barnes, R., Lehman, C. &amp; Mulla, D. (2014).</em> Priority-flood: an optimal depression-filling and watershed-labeling algorithm for digital elevation models. <em>Computers &amp; Geosciences</em>, 62, 117–127. doi:10.1016/j.cageo.2013.04.024 — the depression-filling used here.</li>
     <li><em>European Space Agency &amp; Airbus (2022).</em> Copernicus Global Digital Elevation Model (GLO-30). doi:10.5270/ESA-c5d3d65 — the elevation model behind §5. Licence: Copernicus DEM License (open use with attribution), the <a href="https://documentation.dataspace.copernicus.eu/APIs/SentinelHub/Data/DEM/resources/license/License-COPDEM-30.pdf" target="_blank" rel="noopener">Licence for the use of the Copernicus WorldDEM-30</a>. The lesson's grid and poster are adapted data (projected to EPSG:5070, cut to the basin, averaged to 510 m cells, quantized to 16 bits), so Article 6(b) applies: “produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved”. Article 6(c): “The organisations in charge of the Copernicus programme by law or by delegation do not incur any liability for any use of the Copernicus WorldDEM-30”.</li>
 
-    <li><em>USDA-SCS (1972).</em> National Engineering Handbook, Section 4: Hydrology — curve-number runoff (handbook, no DOI; see CITATIONS.verified.md).</li>
+    <li><em>USDA-SCS (1972).</em> National Engineering Handbook, Section 4: Hydrology — curve-number runoff (handbook; no DOI).</li>
     <li><em>Dingman, S. L. (2015).</em> Physical Hydrology, 3rd ed. Waveland Press (book; no DOI) — watershed and runoff concepts.</li>
   </ol>
   <dl class="provenance">
     <div class="prov-item"><dt>Author</dt><dd>Mohammad Galib · Purdue University</dd></div>
     <div class="prov-item"><dt>License</dt><dd>CC-BY-4.0 — free to reuse with attribution, except the §5 elevation data and poster, which are adapted Copernicus WorldDEM-30 data under the <a href="https://documentation.dataspace.copernicus.eu/APIs/SentinelHub/Data/DEM/resources/license/License-COPDEM-30.pdf" target="_blank" rel="noopener">Licence for the use of the Copernicus WorldDEM-30</a> (notice in Sources &amp; Further Reading), not CC-BY.</dd></div>
-    <div class="prov-item"><dt>Module ID</dt><dd><code>watershed-runoff</code> · v0.5.0</dd></div>
+    <div class="prov-item"><dt>Module ID</dt><dd><code>watershed-runoff</code> · v0.5.1</dd></div>
     <div class="prov-item"><dt>Course</dt><dd>Introduction to Hydrology · <code>intro-hydro-2026</code></dd></div>
-    <div class="prov-item"><dt>Data</dt><dd>§2–§4 and §6 are SYNTHETIC: terrain is procedurally generated (32×32, 30 m cells assumed, synthetic metres); rational-method and curve-number inputs are assumptions. §5 is REAL: the Copernicus GLO-30 DEM of the Fish River basin (USGS 01013500), cut to the divide polygon returned by AI-Hydro's watershed tool (2258.5 km²); channels are derived from that DEM at a 25 km² threshold, not mapped.</dd></div>
-    <div class="prov-item"><dt>Dependencies</dt><dd>three.js r128 (supplied by the AI-Hydro bridge, 3-D only; the §5 poster and drop-rain map need no bridge); Python (numpy, matplotlib) for the two design cells; D8 code shared with Modules 9 and 10</dd></div>
+    <div class="prov-item"><dt>Data</dt><dd>§2–§4 and §6 are SYNTHETIC: the terrain is built by a slope-area rule (32×32, 30 m cells assumed, synthetic metres); the §1 map is the real basin of §5; rational-method and curve-number inputs are assumptions. §5 is REAL: the Copernicus GLO-30 DEM of the Fish River basin (USGS 01013500), cut to the divide polygon returned by AI-Hydro's watershed tool (2258.5 km²); channels are derived from that DEM at a 25 km² threshold, not mapped.</dd></div>
+    <div class="prov-item"><dt>What you need</dt><dd>The two design cells need Python with numpy and matplotlib. The 3-D views need AI-Hydro; the maps work in any browser</dd></div>
   </dl>
 </div>
 
@@ -1510,26 +1493,25 @@ function d8Upstream(rec, target) {
 /*@@END js:shared/d8.js@@*/
 
   /*@@CORE-BEGIN@@*/
-  /* SYNTHETIC DEM: a formula, not a survey. Values are scaled to metres by
-     definition (ELEV_UNIT_M metres per model unit) and cells are assumed 30 m. */
-  var N = 32, CELL_M = 30, ELEV_UNIT_M = 100, STREAM_MIN_CELLS = 60;
+  /* SYNTHETIC DEM (synthetic metres, 30 m cells), built by the slope-area rule of river networks: each cell stands
+     above the cell it drains to by distance x KS x (cells draining through it)^-THETA. Start from a cone around the
+     outlet plus seeded noise, route with D8, rebuild the heights from that network, repeat. No pits; one outlet. */
+  var N = 32, CELL_M = 30, STREAM_MIN_CELLS = 25, KS = 0.45, THETA = 0.45;
   function makeDEM () {
-    var d = [], i, j;
-    for (j = 0; j < N; j++) {
-      var row = [];
-      for (i = 0; i < N; i++) {
-        var x = (i / (N - 1)) * 2 - 1;
-        var y = (j / (N - 1)) * 2 - 1;
-        var r = Math.sqrt(x * x + y * y);
-        var rim    = Math.max(0, (r - 0.15) * 1.0 - Math.max(0, -y) * 0.4);
-        var trough = Math.abs(x) * 0.55;
-        var slope  = (y + 1) * 0.25;
-        var noise  = (Math.sin(i * 1.7 + j * 0.9) + Math.cos(j * 2.1 + i * 0.6)) * 0.04;
-        row.push(Math.max(0, rim + trough - slope + noise + 0.1) * ELEV_UNIT_M);
+    var seed = 11, i, j, k, it, z = [], OUT = { r: N - 1, c: N >> 1 };
+    function rnd () { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; }
+    for (j = 0; j < N; j++) { z.push([]); for (i = 0; i < N; i++) z[j].push(Math.sqrt((i - OUT.c) * (i - OUT.c) + (OUT.r - j) * (OUT.r - j)) * 2 + rnd() * 6); }
+    for (it = 0; it < 12; it++) {
+      var R = d8Route(z, CELL_M, { outlet: OUT }), order = [], zz = [];
+      for (k = 0; k < N * N; k++) order.push(k);
+      order.sort(function (a, b) { return R.filled[a] - R.filled[b]; }); /* outlet first */
+      for (k = 0; k < N * N; k++) {
+        var c = order[k], d = R.rec[c];
+        zz[c] = d < 0 ? 0 : zz[d] + ((((c / N) | 0) !== ((d / N) | 0) && c % N !== d % N) ? Math.SQRT2 : 1) * CELL_M * KS * Math.pow(R.acc[c], -THETA);
       }
-      d.push(row);
+      for (k = 0; k < N * N; k++) z[(k / N) | 0][k % N] = zz[k];
     }
-    return d;
+    return z;
   }
   var DEM = makeDEM();
   var ROUTE = d8Route(DEM, CELL_M);                 /* outlet = lowest edge cell */
@@ -1557,6 +1539,21 @@ function d8Upstream(rec, target) {
   }
   function normH (j, i) { return (DEM[j][i] - demMin) / (demMax - demMin + 1e-9); }
 
+  /* streams: cells with at least STREAM_MIN_CELLS cells draining through them, joined to their receiver; wider downstream */
+  function drawStreams (ctx, cw, ch) {
+    ctx.strokeStyle = PL.stream; ctx.lineCap = 'round';
+    for (var k = 0; k < N * N; k++) {
+      var d = ROUTE.rec[k];
+      if (d < 0 || ROUTE.acc[k] < STREAM_MIN_CELLS) continue;
+      ctx.lineWidth = (0.14 + 0.1 * Math.log(ROUTE.acc[k] / STREAM_MIN_CELLS)) * cw;
+      ctx.beginPath(); ctx.moveTo((k % N + 0.5) * cw, (((k / N) | 0) + 0.5) * ch); ctx.lineTo((d % N + 0.5) * cw, (((d / N) | 0) + 0.5) * ch); ctx.stroke();
+    }
+  }
+  (function () {
+    var e = document.getElementById('elevSwatch'); if (e) e.style.background = HydroCmap.gradient();
+    document.querySelectorAll('.stream-min').forEach(function (n) { n.textContent = STREAM_MIN_CELLS; });
+  })();
+
   /* ── 2-D routing canvas ── */
   (function () {
     var canvas = document.getElementById('routingCanvas');
@@ -1566,26 +1563,14 @@ function d8Upstream(rec, target) {
     var cW = CW / N, cH = CH / N;
     var oI = ROUTE.outlet.c, oJ = ROUTE.outlet.r;
 
-    function elevRgb (t) {
-      var r = Math.round(t * 190), g = Math.round(55 + t * 155), b = Math.round(75 + t * 130);
-      return 'rgb(' + r + ',' + g + ',' + b + ')';
-    }
     function drawOutlet () {
-      ctx.fillStyle = PL.stream;
       ctx.beginPath();
-      ctx.arc((oI + 0.5) * cW, (oJ + 0.5) * cH, 5, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.arc((oI + 0.5) * cW, (oJ + 0.5) * cH, cW * 0.45, 0, Math.PI * 2);
+      ctx.fillStyle = PL.stream; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = PL.line; ctx.stroke();
     }
     function drawBase () {
-      for (var j = 0; j < N; j++)
-        for (var i = 0; i < N; i++) {
-          ctx.fillStyle = elevRgb(normH(j, i));
-          ctx.fillRect(i * cW, j * cH, cW + 0.5, cH + 0.5);
-        }
-      /* stream network: cells with at least STREAM_MIN_CELLS cells draining through them */
-      ctx.fillStyle = PL['stream-soft'];
-      for (var k = 0; k < N * N; k++)
-        if (ROUTE.acc[k] >= STREAM_MIN_CELLS) ctx.fillRect((k % N) * cW + cW * 0.25, ((k / N) | 0) * cH + cH * 0.25, cW * 0.5, cH * 0.5);
+      HydroCmap.relief(canvas, DEM, { cell: CELL_M });
+      drawStreams(ctx, cW, cH);
       drawOutlet();
     }
 
@@ -1688,7 +1673,8 @@ function d8Upstream(rec, target) {
     var fb = document.getElementById('terrainFallback'), c3 = document.getElementById('terrainCanvas');
     if (!fb || !c3) return;
     c3.hidden = true; fb.hidden = false;
-    HydroCmap.relief(fb, DEM, { cell: CELL_M, outlet: ROUTE.outlet, streams: function (r, c) { return ROUTE.acc[r * N + c] >= STREAM_MIN_CELLS; } });
+    HydroCmap.relief(fb, DEM, { cell: CELL_M, outlet: ROUTE.outlet });
+    drawStreams(fb.getContext('2d'), fb.width / N, fb.height / N);
     document.getElementById('terrainHint').textContent = 'Shaded-relief map · the interactive 3-D view needs AI-Hydro';
     document.getElementById('orbitHelp').textContent = 'Outside AI-Hydro this is the same terrain as a shaded-relief map seen from above (north is up).';
   })();
@@ -1710,7 +1696,7 @@ function d8Upstream(rec, target) {
           for (var ii = 0; ii < Mc; ii++) {
             var tn = normH(jj, ii);
             pos.push((ii / (Mc-1) - 0.5) * 12, tn * 3.0, (jj / (Nc-1) - 0.5) * 12);
-            col.push(0.05 + tn * 0.85, 0.20 + tn * 0.60, 0.25 + tn * 0.55);
+            var vc = HydroCmap.rgb(tn); col.push(vc[0] / 255, vc[1] / 255, vc[2] / 255);
           }
 
         for (var j1 = 0; j1 < Nc-1; j1++)
@@ -1850,6 +1836,42 @@ function d8Upstream(rec, target) {
     return { P: P, R: R, C: C, N: N, CELL: CELL, valid: valid, z: z, terrain: terrain, highest: highest, outletIdx: OUTLET,
              outline: outline, channels: channels, outlineAreaKm2: outlineAreaKm2, getRoute: getRoute, trace: trace,
              surfaceAt: surfaceAt, drop: null, live: null };
+  })();
+
+  /* §1 figure: the baked plan view of §5 again (one copy of the image), parts named; leader points come from the scene data */
+  (function () {
+    var cv = document.getElementById('conceptMap'), poster = document.getElementById('fishPoster');
+    if (!FISH || !cv) return;
+    var g = cv.getContext('2d'), s = cv.width / FISH.C, FG = HydroTheme.color('plate-fg');
+    function note (px, py, bx, by, lines) {   /* text box at (bx, by), leader to (px, py) */
+      g.font = '600 22px Poppins, sans-serif'; g.textBaseline = 'middle';
+      var w = 0, q, h = lines.length * 28 + 14;
+      for (q = 0; q < lines.length; q++) w = Math.max(w, g.measureText(lines[q]).width);
+      w += 20;
+      g.strokeStyle = PL.line; g.lineWidth = 2; g.beginPath();
+      g.moveTo(Math.max(bx, Math.min(bx + w, px)), Math.max(by, Math.min(by + h, py))); g.lineTo(px, py); g.stroke();
+      g.beginPath(); g.arc(px, py, 5, 0, 6.2832); g.fillStyle = PL.line; g.fill();
+      g.fillStyle = PL.shade; g.fillRect(bx, by, w, h);
+      g.fillStyle = FG;
+      for (q = 0; q < lines.length; q++) g.fillText(lines[q], bx + 10, by + 21 + q * 28);
+    }
+    function draw () {
+      g.fillStyle = PL.plate; g.fillRect(0, 0, cv.width, cv.height);
+      if (poster && poster.complete && poster.naturalWidth) g.drawImage(poster, 0, 0, cv.width, cv.height);
+      var o = FISH.outletIdx, ox = (o % FISH.C + 0.5) * s, oy = (((o / FISH.C) | 0) + 0.5) * s, r, c, best = null, q, k, pt, d;
+      g.beginPath(); g.arc(ox, oy, 11, 0, 6.2832); g.strokeStyle = PL.stream; g.lineWidth = 4; g.stroke();
+      note(ox - 9, oy - 9, 12, 12, ['Outlet: the stream gauge,', 'where the water leaves']);
+      r = Math.round(FISH.R * 0.6); /* divide: easternmost terrain cell of the row */
+      for (c = FISH.C - 1; c >= 0 && !FISH.valid[r * FISH.C + c]; c--) {}
+      note((c + 1) * s, (r + 0.5) * s, 420, 610, ['Divide: the ridge line', 'around the basin']);
+      for (q = 0; q < FISH.channels.length; q++) for (k = 0; k < FISH.channels[q].length; k++) { /* nearest channel point */
+        pt = FISH.channels[q][k]; d = Math.pow(pt[0] / FISH.CELL * s - 380, 2) + Math.pow(pt[1] / FISH.CELL * s - 760, 2);
+        if (!best || d < best[0]) best = [d, pt[0] / FISH.CELL * s, pt[1] / FISH.CELL * s];
+      }
+      if (best) note(best[1], best[2], 420, 730, ['Streams: in the valleys,', 'joining downstream']);
+    }
+    draw();
+    if (poster && !(poster.complete && poster.naturalWidth)) poster.addEventListener('load', draw);
   })();
 
   /* plan map, readout and keyboard control of the drop; plain 2-D canvas, so it runs in every mode */

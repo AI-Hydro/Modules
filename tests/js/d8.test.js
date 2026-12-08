@@ -19,14 +19,34 @@ test('watershed DEM: outlet is the lowest cell on the grid edge', () => {
   assert.equal(dem[w.ROUTE.outlet.r][w.ROUTE.outlet.c], best);
 });
 
-test('watershed DEM has interior pits, and filling removes them (the old bug)', () => {
-  const N = w.N, dem = w.DEM, dirs = w.D8_DIRS;
-  let pits = 0;
-  for (let r = 1; r < N - 1; r++) for (let c = 1; c < N - 1; c++)
-    if (!dirs.some(([a, b]) => dem[r + a][c + b] < dem[r][c])) pits++;
-  assert.ok(pits > 0, 'the DEM must contain pits or this test proves nothing');
+test('the synthetic terrain has no pits and one outlet; filling still removes a pit dug into it (the old bug)', () => {
+  const N = w.N, dirs = w.D8_DIRS;
+  const pitsOf = (dem) => { let n = 0; for (let r = 1; r < N - 1; r++) for (let c = 1; c < N - 1; c++) if (!dirs.some(([a, b]) => dem[r + a][c + b] < dem[r][c])) n++; return n; };
+  assert.equal(pitsOf(w.DEM), 0, 'the slope-area terrain is built without pits');
   const R = w.ROUTE, o = R.outlet.r * N + R.outlet.c;
   for (let i = 0; i < N * N; i++) if (i !== o) assert.ok(R.rec[i] >= 0, 'every non-outlet cell has a receiver');
+  for (let i = 0; i < N * N; i++) assert.ok(Math.abs(R.filled[i] - w.DEM[(i / N) | 0][i % N]) < 1e-9, 'nothing to fill');
+  const dug = w.DEM.map((row) => Array.from(row)); dug[10][10] -= 500; dug[20][7] -= 500;
+  assert.ok(pitsOf(dug) >= 2, 'the test terrain must contain pits or this proves nothing');
+  const R2 = w.d8Route(dug, w.CELL_M);
+  for (let i = 0; i < N * N; i++) if (i !== R2.outlet.r * N + R2.outlet.c) assert.ok(R2.rec[i] >= 0);
+});
+
+test('the synthetic terrain drains as a branching network (not a single trunk)', () => {
+  const N = w.N, R = w.ROUTE, T = w.STREAM_MIN_CELLS;
+  const stream = (i) => R.acc[i] >= T;
+  let heads = 0, junctions = 0;
+  for (let i = 0; i < N * N; i++) {
+    if (!stream(i)) continue;
+    let ups = 0; for (let k = 0; k < N * N; k++) if (R.rec[k] === i && stream(k)) ups++;
+    if (ups === 0) heads++; if (ups >= 2) junctions++;
+  }
+  assert.ok(heads >= 6 && junctions >= 5, `stream heads ${heads}, junctions ${junctions}`);
+  /* slope falls as drainage area grows (the rule the terrain is built by) */
+  const slope = (i) => { const d = R.rec[i]; const diag = ((i / N) | 0) !== ((d / N) | 0) && i % N !== d % N; return (R.filled[i] - R.filled[d]) / (w.CELL_M * (diag ? Math.SQRT2 : 1)); };
+  const mean = (a) => a.reduce((x, y) => x + y, 0) / a.length, hill = [], chan = [];
+  for (let i = 0; i < N * N; i++) if (R.rec[i] >= 0) (R.acc[i] >= T ? chan : hill).push(slope(i));
+  assert.ok(mean(chan) < mean(hill) / 2);
 });
 
 test('every flow step goes strictly downhill on the filled surface; paths are guarded', () => {
