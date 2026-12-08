@@ -214,7 +214,9 @@ input[type=range] { width:100%; accent-color:var(--hy-accent); height:4px; borde
 .fixed-bar > div { width:20%; height:100%; background:var(--hy-ok); border-radius:4px; }
 /* ── Cycle diagram ── */
 .cycle-svg-wrap { background:var(--hy-inset); border:1px solid var(--hy-border); border-radius:18px; padding:12px; margin-bottom:14px; }
-.cycle-svg-wrap svg { display:block; width:100%; height:auto; border-radius:10px; }
+/* on a narrow panel the picture keeps a readable size and scrolls sideways inside its frame */
+.cycle-svg-wrap { overflow-x:auto; }
+.cycle-svg-wrap svg { display:block; width:100%; min-width:680px; height:auto; border-radius:10px; }
 .cycle-svg-wrap text { font-family:'Poppins',sans-serif; }
 .wc-pill { fill:var(--hy-surface); stroke-width:1.5; }
 .wc-dim { opacity:0.22; }

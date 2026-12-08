@@ -175,14 +175,14 @@
       },
       {
         "path": "modules/water-cycle-in-motion/module.html",
-        "sha256": "6ca39a0b3049bacaaeec691dcf9300c2340c350e1d8d85858298eee952c18c1a"
+        "sha256": "0d8bb41a6826471422afa1840c936367578944028ad79b8baf5c282c7d7ee83b"
       },
       {
         "path": "modules/watershed-runoff/module.html",
         "sha256": "7aa0db1fce57748df698be6e5383cd0e1b7c19d8fbad28e28bf69f713b198a3a"
       }
     ],
-    "content_sha256": "fba79b631c825b44db9a4f13970e58b01f3efcff49fdde54d335b2a50d9314cc",
+    "content_sha256": "e61e2df94db4e70f840608a3f69f2d48c30acb84574a3d3da65487c02250e6e2",
     "updatedAt": "2026-12-08"
   }
 ]
