@@ -360,7 +360,7 @@
     "moduleId": "reading-a-hydrograph",
     "title": "Reading a Hydrograph",
     "description": "Anatomy of a storm hydrograph \u2014 rising limb, peak, recession \u2014 with an interactive BFI explorer on a synthetic event, a curve-number storm-pair comparison showing non-linear runoff response, and a live Python cell that plots a real CAMELS-US water year (observed flow and basin precipitation) for three contrasting gauges.",
-    "version": "0.5.0",
+    "version": "0.5.1",
     "license": "CC-BY-4.0",
     "topic": "streamflow",
     "level": "intro",
@@ -396,7 +396,7 @@
     "downloadCount": 0,
     "githubReactions": 0,
     "discussionUrl": "",
-    "updatedAt": "2026-11-24",
+    "updatedAt": "2026-12-08",
     "certification": {
       "metadata_complete": true,
       "checks_passed": [
@@ -411,10 +411,10 @@
     "files": [
       {
         "path": "modules/reading-a-hydrograph/module.html",
-        "sha256": "46a8eb909f0a4b6bd5ca064f62a0a8f773920935cc74c6d12590564dfb1e5159"
+        "sha256": "23a62a98af45adc89bff5573e0d004d9777d4fd3aab1d2157fcb010369cd3816"
       }
     ],
-    "content_sha256": "3617de32dfe273856d1796f71ed0c4b920e98cd40160a72e0e059003c6b6f298"
+    "content_sha256": "bad0d9417111fb8bc0e47cf6faf160a0366ebd3806920c4b7771433cc2aed712"
   },
   {
     "moduleId": "real-streamflow-data",
