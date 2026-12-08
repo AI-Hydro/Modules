@@ -56,7 +56,7 @@ def test_pictures_are_one_side_view_with_an_ocean_and_follow_the_theme():
     for stale in ["Hover to begin", "Plants pump", "plants pump", "without the bridge", "falls back gracefully", "kernel environment",
                   "none are quoted here", "not quoted here", "The bathtub"]:
         assert stale not in BODY, stale
-    assert "the plant does not pump it" in BODY
+    assert "it is not pumped by the plant" in BODY
 
 
 def test_bucket_text_reads_its_numbers_from_the_model():

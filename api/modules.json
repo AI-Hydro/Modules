@@ -595,10 +595,10 @@
     "files": [
       {
         "path": "modules/water-cycle-in-motion/module.html",
-        "sha256": "0d8bb41a6826471422afa1840c936367578944028ad79b8baf5c282c7d7ee83b"
+        "sha256": "b0d255a7d42abff73fdde16c35f799476ae8ab7c4c00a8efc7ce9c75a23edd02"
       }
     ],
-    "content_sha256": "255b12bf199dd9816938fd6b1eb08bdfb458ed7ee9027c2b3c76fd4aefb648a8"
+    "content_sha256": "bf689656b79227d6410458cb2c71438af6965e71ce944c60472b8a56c10c7629"
   },
   {
     "moduleId": "watershed-runoff",
