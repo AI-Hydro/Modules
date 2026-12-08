@@ -14,7 +14,7 @@ from d8 import d8_route  # noqa: E402
 
 def _js():
     js = shared_js("d8.js") + core_block(T) + """
-console.log(JSON.stringify({flow:FLOW_TO,twi:ROUTE.twi,acc:ROUTE.acc,T1:T1,T2:T2,hill:SYNTH_TWI,
+console.log(JSON.stringify({flow:FLOW_TO,twi:ROUTE.twi,acc:ROUTE.acc,T1:T1,T2:T2,hill:SYNTH_TWI,demsum:HILL_DEM.reduce(function(a,r){return a+r.reduce(function(x,y){return x+y;},0);},0),
   point:buildPointTwiSource(120,8)}));"""
     return run_node(js)
 
@@ -35,16 +35,31 @@ def test_python_cell_reproduces_js_means_and_terciles():
     m30 = float(re.search(r"Mean TWI at 30 m : ([0-9.]+)", out).group(1))
     m60 = float(re.search(r"Mean TWI at 60 m : ([0-9.]+)", out).group(1))
     t1, t2 = map(float, re.search(r"Terciles of the 30 m grid: ([0-9.]+) \| ([0-9.]+)", out).groups())
-    assert m30 == pytest.approx(sum(j["hill"]) / 400, abs=5e-4)
+    assert m30 == pytest.approx(sum(j["hill"]) / 1024, abs=5e-4)
     assert t1 == pytest.approx(j["T1"], abs=6e-3) and t2 == pytest.approx(j["T2"], abs=6e-3)
     # quiz Q3 quotes these numbers (difference taken from the unrounded means)
     import math
-    n = 20
-    dem = [[100 + 3.0 * (n - 1 - r) + 1.5 * abs(c - ((n - 1) / 2 + 2 * math.sin(2 * math.pi * r / n)))
-            + 4.5 * math.sin(2.3 * r + 0.5) * math.cos(1.9 * c) for c in range(n)] for r in range(n)]
+    # an independent copy of the slope-area construction written in the cell
+    n, KS, THETA, OUT, state = 32, 0.45, 0.45, (31, 16), [11]
+    def rnd():
+        state[0] = (state[0] * 1664525 + 1013904223) % 4294967296
+        return state[0] / 4294967296
+    r6 = lambda v: math.floor(v * 1e6 + 0.5) / 1e6
+    dem = [[r6(math.sqrt((c - OUT[1]) ** 2 + (OUT[0] - r) ** 2) * 2 + rnd() * 6) for c in range(n)] for r in range(n)]
+    for it in range(12):
+        R = d8_route(dem, 30.0, outlet=OUT)
+        zz = [0.0] * (n * n)
+        for k in sorted(range(n * n), key=lambda i: R["filled"][i]):
+            d = R["rec"][k]
+            if d >= 0:
+                diag = (k // n != d // n) and (k % n != d % n)
+                zz[k] = r6(zz[d] + (math.sqrt(2) if diag else 1.0) * 30.0 * KS * R["acc"][k] ** -THETA)
+        dem = [[r6(zz[r * n + c] + (8.0 if it < 11 and R["rec"][r * n + c] >= 0 and (r in (0, n - 1) or c in (0, n - 1)) else 0.0))
+                for c in range(n)] for r in range(n)]
+    assert j["demsum"] == pytest.approx(sum(map(sum, dem)), abs=1e-6)      # the page (JavaScript) builds the same surface
     coarse = [[(dem[2*r][2*c] + dem[2*r+1][2*c] + dem[2*r][2*c+1] + dem[2*r+1][2*c+1]) / 4 for c in range(n // 2)] for r in range(n // 2)]
-    e30 = sum(d8_route(dem, 30.0)["twi"]) / 400
-    e60 = sum(d8_route(coarse, 60.0)["twi"]) / 100
+    e30 = sum(d8_route(dem, 30.0)["twi"]) / 1024
+    e60 = sum(d8_route(coarse, 60.0)["twi"]) / 256
     from helpers import quiz_item
     q3 = quiz_item("dem-to-twi", "q3")                       # computed in the page from the same pipeline
     assert f"{e30:.2f} at 30 m and {e60:.2f} at 60 m" in q3["prompt"]

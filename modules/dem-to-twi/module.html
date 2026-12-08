@@ -14,7 +14,7 @@
 {
   "id": "dem-to-twi",
   "title": "The Shape of the Land: DEM to TWI",
-  "version": "0.4.1",
+  "version": "0.4.2",
   "authors": [
     {
       "name": "Mohammad Galib",
@@ -392,41 +392,31 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
   <h2>1 · What makes a hillslope cell wet?</h2>
   <div class="concept-grid">
     <div>
-      <svg id="conceptSvg" viewBox="0 0 300 200" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:340px;" role="img" aria-label="Diagram of a hillslope: raindrops fall, water runs along the ground from both sides toward a gentle hollow in the middle and pools there">
+      <svg id="conceptSvg" viewBox="0 0 360 250" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:420px;" role="img" aria-label="Side view of one hillslope, from a ridge on the left down to a stream on the right, with the water table dashed below the surface and meeting the stream. Two cells are marked. Cell A is high on the steep part: little ground lies above it and the slope is steep, so it drains and stays dry, a low wetness index. Cell B is at the gentle foot of the slope: nearly the whole hillslope lies above it and the slope is gentle, so water collects and it stays wet, a high wetness index.">
         <defs>
-          <radialGradient id="glowpool" cx="50%" cy="60%" r="50%">
-            <stop offset="0%"   stop-color="#00A3FF" stop-opacity="0.5"/>
-            <stop offset="100%" stop-color="#00A3FF" stop-opacity="0"/>
-          </radialGradient>
-          <linearGradient id="hillgrad" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#1a1a2e"/>
-            <stop offset="100%" stop-color="#0f0f1e"/>
-          </linearGradient>
-          <marker id="arr2" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto">
-            <path d="M0,0 L8,4 L0,8 Z" fill="#00DDFF"/>
-          </marker>
+          <marker id="arr2" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="var(--cyan)"/></marker>
         </defs>
-        <path d="M0,160 Q50,60 150,120 Q220,160 300,100 L300,200 L0,200 Z" fill="url(#hillgrad)" stroke="rgba(125,211,252,0.3)" stroke-width="1"/>
-        <ellipse cx="150" cy="152" rx="52" ry="18" fill="url(#glowpool)">
-          <animate attributeName="ry" values="12;22;12" dur="4s" repeatCount="indefinite"/>
-        </ellipse>
-        <path d="M104,148 Q150,158 196,148 L196,160 Q150,170 104,160 Z" fill="#00A3FF" opacity="0.55">
-          <animate attributeName="opacity" values="0.3;0.7;0.3" dur="3.5s" repeatCount="indefinite"/>
-        </path>
-        <g fill="#00DDFF">
-          <circle cx="38"  r="3"><animate attributeName="cy" values="-10;155" dur="2.8s" repeatCount="indefinite"/></circle>
-          <circle cx="90"  r="3"><animate attributeName="cy" values="-10;118" dur="2.5s" repeatCount="indefinite" begin="0.6s"/></circle>
-          <circle cx="150" r="3"><animate attributeName="cy" values="-10;122" dur="2.3s" repeatCount="indefinite" begin="0.2s"/></circle>
-          <circle cx="210" r="3"><animate attributeName="cy" values="-10;142" dur="2.7s" repeatCount="indefinite" begin="1.1s"/></circle>
-          <circle cx="268" r="3"><animate attributeName="cy" values="-10;104" dur="2.4s" repeatCount="indefinite" begin="0.5s"/></circle>
+        <path d="M0,58 C70,58 115,84 170,128 C215,163 250,184 296,190 L360,190 L360,250 L0,250 Z" fill="var(--navy)" stroke="var(--sub)" stroke-width="1.5"/>
+        <path d="M0,150 C110,168 215,186 296,190" fill="none" stroke="var(--blue)" stroke-width="1.5" stroke-dasharray="5 4"/>
+        <path d="M296,190 L360,190 L360,200 Q325,204 296,190 Z" fill="var(--blue)"/>
+        <g stroke="var(--cyan)" stroke-width="1.5" fill="none" marker-end="url(#arr2)">
+          <path d="M22,50 C50,50 70,56 88,64"/><path d="M128,88 C150,104 165,116 182,130"/><path d="M196,142 C212,154 224,162 236,168"/>
         </g>
-        <g stroke="#00DDFF" stroke-width="1.5" fill="none" opacity="0.6" marker-end="url(#arr2)">
-          <path d="M38,158 Q80,158 104,152"/>
-          <path d="M90,122 Q120,138 104,152"/>
-          <path d="M210,145 Q180,150 196,152"/>
-          <path d="M268,107 Q240,130 196,148"/>
+        <circle cx="108" cy="80" r="7" fill="var(--navy)" stroke="var(--text)" stroke-width="2.5"/>
+        <circle cx="252" cy="180" r="7" fill="var(--cyan)" stroke="var(--text)" stroke-width="1.5"/>
+        <g font-family="Poppins,sans-serif" font-size="11" fill="var(--text)">
+          <text x="6" y="40" font-size="10" fill="var(--muted)">ridge</text>
+          <text x="328" y="184" font-size="10" fill="var(--muted)" text-anchor="middle">stream</text>
+          <text x="120" y="212" font-size="10" fill="var(--muted)">water table</text>
+          <text x="122" y="62" font-weight="700">A</text>
+          <text x="134" y="62">steep, little ground above:</text>
+          <text x="134" y="76">drains, stays dry (low TWI)</text>
+          <text x="190" y="110" font-weight="700">B</text>
+          <text x="202" y="110">gentle, a whole hillslope</text>
+          <text x="202" y="124">above: stays wet (high TWI)</text>
         </g>
-        <text x="150" y="192" fill="#94a3b8" font-family="Poppins,sans-serif" font-size="10" text-anchor="middle">water converges into low-slope concavities</text>
+        <path d="M252,172 L252,132" stroke="var(--muted)" stroke-width="1" fill="none"/>
+        <text x="180" y="244" fill="var(--muted)" font-family="Poppins,sans-serif" font-size="10" text-anchor="middle">one hillslope seen from the side (schematic, not to scale)</text>
       </svg>
     </div>
     <div>
@@ -596,17 +586,17 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 <!--  3b · 3D TERRAIN — scene3d showcase                        -->
 <!-- ══════════════════════════════════════════════════════════ -->
 <div id="sec-3d" class="wide card" data-aihydro-editable="prose">
-  <h2>3b · The terrain in 3D — drag to explore</h2>
+  <h2>3b · A whole catchment in 3-D</h2>
   <p>
-    The same 5×5 DEM comes alive in three dimensions. <strong>Drag to rotate, scroll to zoom.</strong>
-    Low cells (valleys) appear in blue-green; ridges are white.
-    Notice how the outlet cell sits in the lowest hollow — water has no choice but to flow there.
+    Five by five cells are enough to follow the arithmetic, not to look like land. This is the <strong>SYNTHETIC</strong> 32×32 catchment that §6 runs the full pipeline on
+    (30 m cells assumed): valleys that branch like a tree, ridges between them, one outlet on the south edge. It is built by a rule river networks follow, slopes are gentle where much water collects and steep on the hillslopes.
+    <strong>Drag to rotate, scroll to zoom.</strong> Colour runs from dark purple (low) to yellow (high). Keep the valleys in mind: §6 shows that they are where TWI is high.
   </p>
   <canvas id="dem3dCanvas" data-aihydro-scene3d
           style="width:100%; height:400px; border-radius:16px; background:#0a0a15; display:block; touch-action:none;"
-          role="img" aria-label="3-D view of the 5 by 5 terrain: elevation falls from 92 metres in the north-west corner to 66 metres at the outlet on the south edge" aria-describedby="dem3dDesc"></canvas>
-  <canvas id="dem3dFallback" width="500" height="500" hidden role="img" aria-label="Shaded-relief map of the 5 by 5 terrain seen from above, brighter where higher; the outlet on the south edge is marked with a white dot" aria-describedby="dem3dDesc" style="display:block;height:360px;width:auto;max-width:100%;margin:0 auto;border-radius:16px;"></canvas>
-  <p id="dem3dDesc" class="hydro-sr-only">Elevations fall from the north-west corner (92 metres) to the south edge, where the lowest edge cell (66 metres, row 4 column 2) is the outlet. The grid of numbers in section 3 lists every elevation.</p>
+          role="img" aria-label="3-D view of the SYNTHETIC 32 by 32 catchment: branching valleys separated by ridges, draining to one outlet in the middle of the south edge" aria-describedby="dem3dDesc"></canvas>
+  <canvas id="dem3dFallback" width="640" height="640" hidden role="img" aria-label="Shaded-relief map of the SYNTHETIC 32 by 32 catchment seen from above, with its D8 streams in cyan and the outlet on the south edge marked with a white dot" aria-describedby="dem3dDesc" style="display:block;height:420px;width:auto;max-width:100%;margin:0 auto;border-radius:16px;"></canvas>
+  <p id="dem3dDesc" class="hydro-sr-only">The surface rises away from one outlet in the middle of the south edge. Several valleys run down to that outlet and join on the way, with ridges between them; the ground is highest along the far edges.</p>
   <p id="dem3dHelp" style="font-size:13px; color:var(--muted); margin-top:8px;">
     Reduced-motion mode: 3D scene renders as static once pointer leaves.
     This view shows elevation only; it is not a TWI map.
@@ -659,11 +649,11 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
       <code style="color:#f59e0b;">β</code> = local slope (radians)
     </p>
 
-    <h3 style="margin-top:14px;">SYNTHETIC hillslope distribution</h3>
+    <h3 style="margin-top:14px;">SYNTHETIC catchment distribution</h3>
     <p style="font-size:13px;color:var(--muted);margin-bottom:8px;">
-      The 20×20 SYNTHETIC hillslope TWI computed by the D8 pipeline in §6 (30 m cells). Marker shows your current value; dashed lines are the terciles.
+      The TWI of the 32×32 SYNTHETIC catchment computed by the D8 pipeline in §6 (30 m cells). Marker shows your current value; dashed lines are the terciles.
     </p>
-    <svg id="histSvg" viewBox="0 0 360 120" style="width:100%;height:auto;" role="img" aria-label="Histogram of TWI for the 20 by 20 synthetic hillslope with dashed lines at the two terciles and a solid marker at your current value; the numbers are in the metrics beside the sliders"></svg>
+    <svg id="histSvg" viewBox="0 0 360 120" style="width:100%;height:auto;" role="img" aria-label="Histogram of TWI for the 32 by 32 synthetic catchment with dashed lines at the two terciles and a solid marker at your current value; the numbers are in the metrics beside the sliders"></svg>
 
     <p style="font-size:12px;color:var(--muted);margin-top:10px;">
       Classes are <strong>relative</strong>: lower / middle / upper third of this grid's TWI values (<span id="tercLo">—</span> and <span id="tercHi">—</span>).
@@ -691,7 +681,7 @@ tan(β)   →  0.1405  (used: 0.1405, floor 0.001)
 a/tan(β) →  853.84 m
 TWI      →  6.750
 Floor effect: with a floor of 1e-6 a perfectly flat cell would read 18.6; with 0.001 it reads 11.7
-Class    →  middle third</pre></div><!--@@END static:twi-point@@--></div>
+Class    →  upper third of the hillslope grid (wettest)</pre></div><!--@@END static:twi-point@@--></div>
   </div>
 </div>
 
@@ -701,7 +691,7 @@ Class    →  middle third</pre></div><!--@@END static:twi-point@@--></div>
 <div id="sec-heatmap" class="wide card" data-aihydro-editable="prose">
   <h2>6 · Compute TWI from a DEM — fill, D8, accumulation, slope, TWI</h2>
   <p>
-    This cell is the whole pipeline, with no invented area or slope grids: it starts from a 20×20 <strong>SYNTHETIC</strong> hillslope DEM (30 m cells assumed),
+    This cell is the whole pipeline, with no invented area or slope grids: it starts from the 32×32 <strong>SYNTHETIC</strong> catchment of §3b (30 m cells assumed),
     fills depressions (priority-flood), assigns D8 directions by drop/distance, accumulates flow, computes slope along the flow direction and then
     <code>TWI = ln(a / tan β)</code>. It repeats the computation after block-averaging the DEM to 60 m cells, to show that the mean TWI depends on resolution.
   </p>
@@ -717,10 +707,10 @@ import numpy as np
 import matplotlib.pyplot as plt
 import matplotlib as mpl
 mpl.rcParams.update({
-    'figure.facecolor':'#0a0a15', 'axes.facecolor':'#0f0f1e',
-    'text.color':'#7dd3fc',       'axes.labelcolor':'#7dd3fc',
-    'xtick.color':'#94a3b8',      'ytick.color':'#94a3b8',
-    'axes.edgecolor':'#334155',
+    'figure.facecolor':'white', 'axes.facecolor':'white', 'font.size':11,
+    'text.color':'#1b2430',     'axes.labelcolor':'#1b2430',
+    'xtick.color':'#4a5868',    'ytick.color':'#4a5868',
+    'axes.edgecolor':'#57606a', 'legend.frameon':False,
 })
 
 <!--@@BEGIN pypre:shared/d8.py@@--># D8 terrain routing: priority-flood fill, steepest-descent direction
@@ -825,10 +815,31 @@ def d8_path(rec, start):
         i = rec[i]; path.append(i)
     return path<!--@@END pypre:shared/d8.py@@-->
 
-# ─── SYNTHETIC 20x20 hillslope, 30 m cells (assumed) ───
-n = 20
-dem = [[100 + 3.0*(n-1-r) + 1.5*abs(c - ((n-1)/2 + 2*math.sin(2*math.pi*r/n)))
-        + 4.5*math.sin(2.3*r + 0.5)*math.cos(1.9*c) for c in range(n)] for r in range(n)]
+# ─── SYNTHETIC 32x32 catchment, 30 m cells (assumed) ───
+# Built by the slope-area rule of river networks: each cell stands above the cell it drains to by
+# distance x KS x (cells draining through it)^-THETA. Start from a cone around the outlet plus seeded noise,
+# route with D8, rebuild the heights from that network, repeat. No pits; one outlet on the south edge.
+n, KS, THETA = 32, 0.45, 0.45
+OUT = (n - 1, n // 2)
+seed = 11
+def rnd():
+    global seed
+    seed = (seed * 1664525 + 1013904223) % 4294967296
+    return seed / 4294967296
+def r6(v):                                   # heights are kept to a micrometre at every step
+    return math.floor(v * 1e6 + 0.5) / 1e6
+dem = [[r6(math.sqrt((c - OUT[1])**2 + (OUT[0] - r)**2) * 2 + rnd() * 6) for c in range(n)] for r in range(n)]
+for it in range(12):
+    R = d8_route(dem, 30.0, outlet=OUT)
+    zz = [0.0] * (n * n)
+    for k in sorted(range(n * n), key=lambda i: R["filled"][i]):      # the outlet first, then upstream
+        d = R["rec"][k]
+        if d >= 0:
+            diagonal = (k // n != d // n) and (k % n != d % n)
+            zz[k] = r6(zz[d] + (math.sqrt(2) if diagonal else 1.0) * 30.0 * KS * R["acc"][k] ** -THETA)
+    # until the last pass the edge cells are held 8 m high, so no stream settles on the model edge
+    dem = [[r6(zz[r*n + c] + (8.0 if it < 11 and R["rec"][r*n + c] >= 0 and (r in (0, n-1) or c in (0, n-1)) else 0.0))
+            for c in range(n)] for r in range(n)]
 
 res = d8_route(dem, 30.0, tan_floor=1e-3)          # fill, D8, accumulation, slope floor 0.001, TWI
 twi = np.array(res["twi"]).reshape(n, n)
@@ -842,13 +853,23 @@ coarse = [[(dem[2*r][2*c] + dem[2*r+1][2*c] + dem[2*r][2*c+1] + dem[2*r+1][2*c+1
            for c in range(n//2)] for r in range(n//2)]
 res2 = d8_route(coarse, 60.0, tan_floor=1e-3)
 
-fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(9, 3.8))
+fig, (ax0, ax1, ax2) = plt.subplots(1, 3, figsize=(12, 3.9))
+elev = np.array(dem)
+ax0.imshow(elev, cmap='viridis', origin='upper')
+for i in range(n * n):                       # streams: cells with at least 25 cells draining through them
+    d = res["rec"][i]
+    if d &gt;= 0 and res["acc"][i] &gt;= 25:
+        ax0.plot([i % n, d % n], [i // n, d // n], color='white', lw=0.6 + 0.5 * math.log(res["acc"][i] / 25))
+ax0.set_title('Elevation and D8 streams (SYNTHETIC)', fontsize=11)
 im = ax1.imshow(twi, cmap='viridis', origin='upper')
-ax1.set_title('TWI (SYNTHETIC hillslope, 30 m)', fontsize=10)
+ax1.set_title('TWI: high along the valleys', fontsize=11)
 fig.colorbar(im, ax=ax1, fraction=0.046).set_label('TWI')
-ax2.hist(twi.ravel(), bins=20, color='#00A3FF', edgecolor='#0a0a15', alpha=0.85)
-ax2.axvline(twi.mean(), color='#00FFFF', linewidth=1.5, linestyle='--')
-ax2.set_title('TWI distribution', fontsize=10); ax2.set_xlabel('TWI'); ax2.set_ylabel('count')
+for ax in (ax0, ax1):
+    ax.set_xticks([]); ax.set_yticks([])
+ax2.hist(twi.ravel(), bins=20, color='#0072b2', edgecolor='white')
+ax2.axvline(twi.mean(), color='#c25400', linewidth=1.8, linestyle='--', label=f'mean {twi.mean():.2f}')
+ax2.set_title('TWI distribution', fontsize=11); ax2.set_xlabel('TWI'); ax2.set_ylabel('cells')
+ax2.legend()
 plt.tight_layout()
 
 print(f"Cells: {n*n};  raised by depression filling (> 1 mm): {raised};  outlet (row, col): {res['outlet']}")
@@ -857,12 +878,12 @@ print(f"Mean TWI at 30 m : {twi.mean():.3f}   (std {twi.std():.3f})")
 print(f"Mean TWI at 60 m : {np.mean(res2['twi']):.3f}   (same surface, 2x2 block mean)")
 print(f"Terciles of the 30 m grid: {t1:.2f} | {t2:.2f}   (relative classes, no fixed thresholds)")
 print(f"Wettest cell: TWI {twi.max():.2f} with {int(acc.max())} cells draining through it")</pre>
-    <div class="aihydro-output" aria-live="polite"><!--@@BEGIN static:twi-grid@@--><div class="aihydro-static" data-static-output="prerendered"><div class="aihydro-static-note">Pre-rendered output with the default settings. Run the cell in AI-Hydro to recompute it.</div><pre class="aihydro-stdout">Cells: 400;  raised by depression filling (&gt; 1 mm): 2;  outlet (row, col): (19, 9)
-a/tan(beta) spans 77 to 12000000 m  -&gt;  TWI 4.34 to 16.30
-Mean TWI at 30 m : 6.648   (std 2.147)
-Mean TWI at 60 m : 7.583   (same surface, 2x2 block mean)
-Terciles of the 30 m grid: 5.22 | 7.14   (relative classes, no fixed thresholds)
-Wettest cell: TWI 16.30 with 400 cells draining through it</pre><div class="aihydro-static-figure"><img alt="Two panels for the SYNTHETIC 20 by 20 hillslope at 30 m. Left: a map of the topographic wetness index on the viridis scale (dark purple low, yellow high; colour bar about 5 to 16): mostly purple and blue cells with scattered teal and green ones, a few yellow cells including one near row 10, column 10, and brighter cells along the bottom edge. Right: histogram of TWI from about 4.3 to 16.3 with most cells between 4.3 and 9 and a long thin tail to the right; a dashed line marks the mean of 6.65." src="data:image/png;base64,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"></div></div><!--@@END static:twi-grid@@--></div>
+    <div class="aihydro-output" aria-live="polite"><!--@@BEGIN static:twi-grid@@--><div class="aihydro-static" data-static-output="prerendered"><div class="aihydro-static-note">Pre-rendered output with the default settings. Run the cell in AI-Hydro to recompute it.</div><pre class="aihydro-stdout">Cells: 1024;  raised by depression filling (&gt; 1 mm): 0;  outlet (row, col): (31, 16)
+a/tan(beta) spans 50 to 30720000 m  -&gt;  TWI 3.91 to 17.24
+Mean TWI at 30 m : 5.546   (std 2.258)
+Mean TWI at 60 m : 6.993   (same surface, 2x2 block mean)
+Terciles of the 30 m grid: 4.20 | 5.20   (relative classes, no fixed thresholds)
+Wettest cell: TWI 17.24 with 1024 cells draining through it</pre><div class="aihydro-static-figure"><img alt="Three panels for the SYNTHETIC 32 by 32 catchment at 30 m. Left: elevation, low (dark purple) at the outlet in the middle of the south edge and high (yellow) along the far edges, with the D8 streams in white branching like a tree. Middle: the topographic wetness index, highest (yellow) along those same valleys and lowest on the ridges between them. Right: histogram of the index: more than 600 of the 1,024 cells sit near 4 (hillslope cells that drain only themselves), with a long tail toward 17 along the valleys, and a dashed line at the mean of 5.55." src="data:image/png;base64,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"></div></div><!--@@END static:twi-grid@@--></div>
   </div>
 </div>
 
@@ -982,9 +1003,9 @@ Wettest cell: TWI 16.30 with 400 cells draining through it</pre><div class="aihy
 <!--  PROVENANCE                                                -->
 <!-- ══════════════════════════════════════════════════════════ -->
 <div class="provenance">
-  <div class="prov-item"><dt>Module</dt><dd>dem-to-twi · v0.4.1 · CC-BY-4.0</dd></div>
+  <div class="prov-item"><dt>Module</dt><dd>dem-to-twi · v0.4.2 · CC-BY-4.0</dd></div>
   <div class="prov-item"><dt>Authors</dt><dd>Mohammad Galib, Purdue University</dd></div>
-  <div class="prov-item"><dt>SYNTHETIC data</dt><dd>The 5×5 DEM (10 m cells assumed) and the 20×20 hillslope (30 m cells assumed) are teaching surfaces; every TWI, direction and accumulation on this page is computed from them by the shared D8 code.</dd></div>
+  <div class="prov-item"><dt>SYNTHETIC data</dt><dd>The 5×5 DEM (10 m cells assumed) and the 32×32 catchment (30 m cells assumed, built by a slope-area rule) are teaching surfaces; every TWI, direction and accumulation on this page is computed from them by the shared D8 code.</dd></div>
   <div class="prov-item"><dt>Real catchment</dt><dd>USGS 01031500 — gauge name, coordinates (45.17501, −69.3147) and area from CAMELS-US v1.2 (<code>data/camels_gauges.json</code>, sha256 in <code>data/PROVENANCE.json</code>). No TWI is drawn on the real map.</dd></div>
   <div class="prov-item"><dt>Method choices</dt><dd>D8 by drop/distance; priority-flood fill; slope floor tan β ≥ 0.001; relative (tercile) wetness classes.</dd></div>
   <div class="prov-item"><dt>Environment</dt><dd>Python (numpy, matplotlib) via AI-Hydro preview kernel; Leaflet 1.9.4.</dd></div>
@@ -1729,18 +1750,34 @@ function d8Upstream(rec, target) {
     });
   });
 
-  /* SYNTHETIC 20×20 hillslope (30 m cells assumed) used by the histogram and §6 */
+  /* SYNTHETIC 32×32 catchment (30 m cells assumed) used by the 3-D view, the histogram and §6.
+     Built by the slope-area rule of river networks: each cell stands above the cell it drains to by
+     distance × KS × (cells draining through it)^−THETA. Start from a cone around the outlet plus seeded noise,
+     route with D8, rebuild the heights from that network, repeat. Heights are rounded to a micrometre at every
+     step so that this page and the Python cell of §6 build exactly the same surface. */
+  var HILL_N = 32, KS = 0.45, THETA = 0.45;
   function hillslopeDEM() {
-    var n = 20, d = [], r, c;
-    for (r = 0; r < n; r++) {
-      var row = [], axis = (n - 1) / 2 + 2 * Math.sin(2 * Math.PI * r / n);
-      for (c = 0; c < n; c++)
-        row.push(100 + 3.0 * (n - 1 - r) + 1.5 * Math.abs(c - axis) + 4.5 * Math.sin(2.3 * r + 0.5) * Math.cos(1.9 * c));
-      d.push(row);
+    var n = HILL_N, seed = 11, i, j, k, it, z = [], OUT = { r: n - 1, c: n >> 1 };
+    function rnd() { seed = (seed * 1664525 + 1013904223) % 4294967296; return seed / 4294967296; }
+    function r6(v) { return Math.floor(v * 1e6 + 0.5) / 1e6; }
+    for (j = 0; j < n; j++) { z.push([]); for (i = 0; i < n; i++) z[j].push(r6(Math.sqrt((i - OUT.c) * (i - OUT.c) + (OUT.r - j) * (OUT.r - j)) * 2 + rnd() * 6)); }
+    for (it = 0; it < 12; it++) {
+      var R = d8Route(z, 30, { outlet: OUT }), order = [], zz = [];
+      for (k = 0; k < n * n; k++) { order.push(k); zz.push(0); }
+      order.sort(function (a, b) { return R.filled[a] - R.filled[b]; });           /* the outlet first, then upstream */
+      for (k = 0; k < n * n; k++) {
+        var c = order[k], d = R.rec[c];
+        if (d >= 0) zz[c] = r6(zz[d] + ((((c / n) | 0) !== ((d / n) | 0) && c % n !== d % n) ? Math.SQRT2 : 1) * 30 * KS * Math.pow(R.acc[c], -THETA));
+      }
+      for (k = 0; k < n * n; k++) {                 /* until the last pass the edge cells are held 8 m high, so no stream settles on the model edge */
+        j = (k / n) | 0; i = k % n;
+        z[j][i] = r6(zz[k] + (it < 11 && R.rec[k] >= 0 && (!j || !i || j === n - 1 || i === n - 1) ? 8 : 0));
+      }
     }
-    return d;
+    return z;
   }
-  var HILL = d8Route(hillslopeDEM(), 30, { tanFloor: TAN_FLOOR });
+  var HILL_DEM = hillslopeDEM();
+  var HILL = d8Route(HILL_DEM, 30, { tanFloor: TAN_FLOOR });
   var SYNTH_TWI = HILL.twi;
   function percentile(arr, p) {
     var s = arr.slice().sort(function (a, b) { return a - b; });
@@ -2013,20 +2050,25 @@ function d8Upstream(rec, target) {
     var fb = document.getElementById('dem3dFallback'), c3 = document.getElementById('dem3dCanvas');
     if (!fb || !c3) return;
     c3.hidden = true; fb.hidden = false;
-    HydroCmap.relief(fb, DEM_EL, { cell: CELL, outlet: ROUTE.outlet });
-    document.getElementById('dem3dHelp').textContent = 'Outside AI-Hydro this is a shaded-relief map of the same 5×5 terrain (north is up); the interactive 3-D view needs the preview panel.';
+    HydroCmap.relief(fb, HILL_DEM, { cell: 30, outlet: HILL.outlet });
+    (function () {                                 /* streams: cells with at least 25 cells draining through them */
+      var g = fb.getContext('2d'), n = HILL_N, w = fb.width / n, k, d;
+      g.strokeStyle = '#00ffff'; g.lineCap = 'round';
+      for (k = 0; k < n * n; k++) { d = HILL.rec[k]; if (d < 0 || HILL.acc[k] < 25) continue;
+        g.lineWidth = (0.14 + 0.1 * Math.log(HILL.acc[k] / 25)) * w; g.beginPath(); g.moveTo((k % n + 0.5) * w, (((k / n) | 0) + 0.5) * w); g.lineTo((d % n + 0.5) * w, (((d / n) | 0) + 0.5) * w); g.stroke(); }
+    })();
+    document.getElementById('dem3dHelp').textContent = 'Outside AI-Hydro this is the same SYNTHETIC catchment as a shaded-relief map seen from above (north is up), with its D8 streams in cyan; the interactive 3-D view needs AI-Hydro. It shows elevation only; it is not a TWI map.';
     var gp = document.getElementById('mapSketch'), geo = document.querySelector('script[type="application/geo+json"]');
     if (gp && geo) HydroGeoSketch.draw(gp, { features: [JSON.parse(geo.textContent), { type: 'Feature', properties: { label: 'USGS 01031500', color: '#00DDFF' }, geometry: { type: 'Point', coordinates: [-69.3147, 45.17501] } }] }, { height: 300, label: 'Outline of the Piscataquis River catchment above USGS gauge 01031500 with the gauge marked, by longitude and latitude' });
   })();
 
   /* ── scene3d: 3D DEM terrain ─────────────────────────────────────── */
-  /* Build a 5×5 elevation grid from DEM_EL and pass to aihydro.scene3d */
+  /* Pass the 32×32 SYNTHETIC catchment to aihydro.scene3d */
   whenReady(function () {
     var canvas = document.getElementById('dem3dCanvas');
     if (!canvas || !window.aihydro || !window.aihydro.scene3d) return;
 
-    /* Convert 5×5 DEM_EL (rows × cols, elevation in metres) to float array */
-    var dem = DEM_EL; /* 5×5 array of elevations */
+    var dem = HILL_DEM; /* the 32×32 SYNTHETIC catchment of §6 */
 
     window.aihydro.scene3d({
       canvas: canvas,
@@ -2044,26 +2086,19 @@ function d8Upstream(rec, target) {
           }
 
         var positions = [], colors = [], indices = [];
-        var scaleXZ = 2.0, scaleY = 2.5;
+        var SPAN = 10, scaleY = 2.5;                  /* the surface spans 10 scene units whatever the grid size */
 
-        function elColor(el) {
-          var t = (el - elMin) / (elMax - elMin || 1);
-          /* deep blue (low) → green → white (high) */
-          if (t < 0.4) {
-            var f = t / 0.4;
-            return [f * 0.1, 0.4 + f * 0.5, 0.6 + f * 0.3];
-          } else {
-            var f2 = (t - 0.4) / 0.6;
-            return [0.1 + f2 * 0.9, 0.9 + f2 * 0.1, 0.9 + f2 * 0.1];
-          }
+        function elColor(el) {                        /* the colour-vision-safe scale of the maps */
+          var v = HydroCmap.rgb((el - elMin) / (elMax - elMin || 1));
+          return [v[0] / 255, v[1] / 255, v[2] / 255];
         }
 
         for (var ri = 0; ri < rows; ri++) {
           for (var ci = 0; ci < cols; ci++) {
             var el = dem[ri][ci];
-            var x = (ci / (cols - 1) - 0.5) * scaleXZ * cols;
+            var x = (ci / (cols - 1) - 0.5) * SPAN;
             var y = ((el - elMin) / (elMax - elMin || 1)) * scaleY;
-            var z = (ri / (rows - 1) - 0.5) * scaleXZ * rows;
+            var z = (ri / (rows - 1) - 0.5) * SPAN;
             positions.push(x, y, z);
             var col = elColor(el);
             colors.push(col[0], col[1], col[2]);
@@ -2087,10 +2122,10 @@ function d8Upstream(rec, target) {
         scene.add(mesh);
 
         /* Mark outlet cell with a cyan sphere */
-        var outletEl = dem[OUT_R][OUT_C];
-        var ox = (OUT_C / (cols - 1) - 0.5) * scaleXZ * cols;
+        var HO = HILL.outlet, outletEl = dem[HO.r][HO.c];
+        var ox = (HO.c / (cols - 1) - 0.5) * SPAN;
         var oy = ((outletEl - elMin) / (elMax - elMin || 1)) * scaleY + 0.15;
-        var oz = (OUT_R / (rows - 1) - 0.5) * scaleXZ * rows;
+        var oz = (HO.r / (rows - 1) - 0.5) * SPAN;
         var sphere = new THREE.Mesh(
           new THREE.SphereGeometry(0.12, 8, 8),
           new THREE.MeshBasicMaterial({ color: 0x00ffff })
@@ -2205,7 +2240,7 @@ function d8Upstream(rec, target) {
   function twiAt (a, deg) { return Math.log(a / Math.max(Math.tan(deg * Math.PI / 180), TAN_FLOOR)); }
   function mean (a) { var s = 0; a.forEach(function (v) { s += v; }); return s / a.length; }
   function hillMeans () {                         /* the §6 cell's numbers: 30 m, then the same surface block-averaged to 60 m */
-    var dem = hillslopeDEM(), n = dem.length, h = n / 2, avg = [], r, c;
+    var dem = HILL_DEM, n = dem.length, h = n / 2, avg = [], r, c;
     for (r = 0; r < h; r++) { var row = []; for (c = 0; c < h; c++) row.push((dem[2*r][2*c] + dem[2*r][2*c+1] + dem[2*r+1][2*c] + dem[2*r+1][2*c+1]) / 4); avg.push(row); }
     return { m30: mean(HILL.twi), m60: mean(d8Route(avg, 60, { tanFloor: TAN_FLOOR }).twi) };
   }
@@ -2226,7 +2261,7 @@ function d8Upstream(rec, target) {
       { id: 'q3', type: 'choice',
         prompt: function () {
           var m = hillMeans();
-          return 'The §6 cell computes the same synthetic hillslope at 30 m and again after averaging to 60 m cells, and reports mean TWI ' + m.m30.toFixed(2) + ' at 30 m and ' + m.m60.toFixed(2) + ' at 60 m. What is the correct reading of this result?';
+          return 'The §6 cell computes the same synthetic catchment at 30 m and again after averaging to 60 m cells, and reports mean TWI ' + m.m30.toFixed(2) + ' at 30 m and ' + m.m60.toFixed(2) + ' at 60 m. What is the correct reading of this result?';
         },
         options: ['Resolution does not matter: it is the same landscape', 'Coarser grids always give a higher mean TWI, so the 60 m value is simply more accurate', function () { return 'The mean changed by ' + Math.abs(hillMeans().m60 - hillMeans().m30).toFixed(2) + ' on this surface, so TWI values are comparable only at matching DEM resolution and method'; }()],
         correct: 2,

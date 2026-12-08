@@ -177,7 +177,7 @@
     "moduleId": "dem-to-twi",
     "title": "The Shape of the Land: DEM to TWI",
     "description": "Compute the Topographic Wetness Index from a DEM step by step \u2014 click cells to trace D8 flow paths computed in code, run the full fill \u2192 D8 \u2192 accumulation \u2192 slope \u2192 TWI pipeline on a synthetic hillslope, explore a 3-D terrain, and compare elevation vs wetness with a wipe slider. Includes D8 vs D\u221e and the effect of the slope floor and DEM resolution.",
-    "version": "0.4.1",
+    "version": "0.4.2",
     "license": "CC-BY-4.0",
     "topic": "terrain-analysis",
     "level": "intro",
@@ -229,10 +229,10 @@
     "files": [
       {
         "path": "modules/dem-to-twi/module.html",
-        "sha256": "8c01bf4c4f67057422ff192074049b92070bce402bf1c60c155eb8fae9fa2544"
+        "sha256": "2393ced6f5764e7b479d4963e9cca98d227806902da92d4f52920c1f76cdba4e"
       }
     ],
-    "content_sha256": "bd65db8c9bad1db64f98ce03331c0a963fd5d0c08547c9314177cf980259fd6b"
+    "content_sha256": "54982dd79a059f06e1ffdd075cebe2f85076fe1b17fe535faeced60df410ff72"
   },
   {
     "moduleId": "evapotranspiration-budyko",

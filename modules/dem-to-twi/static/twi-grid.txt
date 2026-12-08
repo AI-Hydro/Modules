@@ -1,6 +1,6 @@
-Cells: 400;  raised by depression filling (> 1 mm): 2;  outlet (row, col): (19, 9)
-a/tan(beta) spans 77 to 12000000 m  ->  TWI 4.34 to 16.30
-Mean TWI at 30 m : 6.648   (std 2.147)
-Mean TWI at 60 m : 7.583   (same surface, 2x2 block mean)
-Terciles of the 30 m grid: 5.22 | 7.14   (relative classes, no fixed thresholds)
-Wettest cell: TWI 16.30 with 400 cells draining through it
+Cells: 1024;  raised by depression filling (> 1 mm): 0;  outlet (row, col): (31, 16)
+a/tan(beta) spans 50 to 30720000 m  ->  TWI 3.91 to 17.24
+Mean TWI at 30 m : 5.546   (std 2.258)
+Mean TWI at 60 m : 6.993   (same surface, 2x2 block mean)
+Terciles of the 30 m grid: 4.20 | 5.20   (relative classes, no fixed thresholds)
+Wettest cell: TWI 17.24 with 1024 cells draining through it

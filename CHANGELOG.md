@@ -2,6 +2,21 @@
 
 All notable changes to the learning modules. Versions are per module (`manifest.json` and the manifest embedded in `module.html` carry the same number).
 
+## 2026-12-08 — dem-to-twi: a terrain that looks like terrain, and one coherent sketch
+
+Course audit of 2026-12-08, figure-realism items F8 and F10. Theme migration of this lesson is not part of this change.
+
+### dem-to-twi 0.4.1 → 0.4.2
+- **The SYNTHETIC grid of sections 3b, 4 and 6 is a catchment, not a formula surface.** The 20×20 "hillslope" (a tilted plane with a sinusoidal valley) is replaced by a 32×32 catchment built by the slope-area rule of river networks, the construction watershed-runoff uses: each cell stands above the cell it drains to by distance × 0.45 × (cells draining through it)^−0.45, iterated 12 times with the shared D8 from a seeded start. Its TWI map shows the idea of the lesson directly: high along the branching valleys, low on the ridges. Heights are rounded to a micrometre at every step, so the page (JavaScript) and the Python cell build exactly the same surface (the test compares their sums).
+- **Section 3b shows that catchment in 3-D** instead of the 5×5 worked example (25 numbers are enough to follow the arithmetic, not to look like land). The surface spans the same scene extent as before; colours use the colour-vision-safe scale; the plain-browser fallback is a shaded-relief map with the D8 streams. The 5×5 grid stays where it belongs: the click-through worked example of section 3 and the wipe of section 7, with their numbers unchanged.
+- **Section 6 cell (cell code changed).** It builds the catchment, then runs the same pipeline as before. The figure has three panels (elevation with D8 streams, TWI, histogram) in a light style. Line 2 is still `import numpy as np`. Printed numbers change with the surface (mean TWI 5.546 at 30 m and 6.993 after averaging to 60 m; terciles 4.20 and 5.20); the page text, the histogram, the point calculator's classes and checkpoint item 3 take them from the same computation.
+- **Section 1 sketch redrawn as one side view of a hillslope**, ridge to stream, with the water table and two marked cells: A on the steep upper slope (little ground above, drains, low TWI) and B at the gentle foot (a whole hillslope above, stays wet, high TWI). It replaces a free-hand profile with a pond in a hollow, animated dots and no labels for the two quantities the lesson is about.
+- Tests: an independent copy of the construction in the test agrees with the cell and with the page; the 3-D request carries the 32×32 grid.
+- Not checked here: the 3-D view needs the AI-Hydro preview with WebGL.
+
+### Course intro-to-hydrology 0.4.3 → 0.4.4
+- Version follows the lesson above; no course content change.
+
 ## 2026-11-30 — Contributor path tested end to end
 
 A new standalone lesson was written as an outside contributor would, by following CONTRIBUTING.md literally in a scratch copy (the test lesson is not in the repository). What that found, and what changed. No lesson content changed; module versions are unchanged.
