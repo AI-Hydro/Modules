@@ -1,10 +1,11 @@
 {
   "lh-filter": {
     "mode": "headless",
-    "source_sha256": "9052845d557a60bfccb27800fa76c71737499015933d1d4f35a16c351a954477",
+    "source_sha256": "5420be3a4e0fc98f7457eb92067ae544f904581a9d261a70a0cfe43a826b0c24",
     "figures": 1,
     "python": "3.13.2",
     "numpy": "2.4.6",
-    "matplotlib": "3.10.8"
+    "matplotlib": "3.10.8",
+    "figure_stored": false
   }
 }

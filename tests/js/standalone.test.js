@@ -16,7 +16,8 @@ test('baseflow: dragging alpha rewrites the visible code and the BFI readout wit
   assert.match(els.lhSource.textContent, /^alpha = 0\.950/m);
   assert.notEqual(els.bfiEstDisplay.textContent, before);
   assert.equal(els.alphaDisplay.textContent, '0.950');
-  assert.ok(els.pathBase.getAttribute('d').length > 1000, 'compare plot redrawn');
+  assert.ok(els.cmpSvgR.innerHTML.length > 5000 && els.cmpSvgR.innerHTML.indexOf('id="pathBase"') > 0, 'live chart redrawn');
+  assert.ok(els.cmpSvgL.innerHTML.length > 2000, 'total-flow pane drawn');
 });
 
 test('baseflow: the compare divider is a keyboard slider that moves the wipe', () => {

@@ -2,6 +2,23 @@
 
 All notable changes to the learning modules. Versions are per module (`manifest.json` and the manifest embedded in `module.html` carry the same number).
 
+## 2026-12-08 — baseflow-separation: the slider drives a chart you can read, in the reader's theme
+
+Course audit of 2026-12-08 and the owner's rules of the same day (light theme first; no stored matplotlib figure where the page draws a themed chart of the same data).
+
+### baseflow-separation 0.3.0 → 0.4.0
+- **The live chart sits under the slider.** Dragging α already redrew the before/after picture, but that picture was two sections further down, had no axes, units or tick labels and filled the middle 60 % of its panel, and before Run the Python figure showed only its top 100 px. The chart is now directly under the slider in section 3, drawn to the width it is given, with round ticks from zero, labelled axes ("Flow (synthetic units)", "Day of the synthetic year"), the filter's baseflow, the quickflow hatched, and the **true baseflow of the formula as a dotted line**, so the reader sees where the filter departs from it. The wipe between total flow and its separation is kept (mouse, touch and keyboard).
+- **Follows the host theme** through the shared tokens instead of being dark in every theme; light by default. Hard-coded colours 115 → 5.
+- **Section 4 is "Run it yourself in Python"** with the cell (cell code changed: the figure is drawn in a light style with the true baseflow dotted, and its y-axis label no longer says "m³/s" for synthetic units). No stored matplotlib figure: the live chart is the only picture before Run; the stored text summary stays.
+- The lesson's wipe no longer carries the class the preview auto-wires, so the preview does not lay a second, unlabeled slider over the axis title.
+- **Checkpoint item 3:** the distractor "A steep mountain catchment dominated by snowmelt" is replaced by "A small, steep catchment on thin soils over solid rock". A smooth seasonal snowmelt hydrograph is classed largely as baseflow by this filter, so the old option was defensible as a right answer. The correct option and its position are unchanged.
+- Wording for students: no `aihydro.rewriteCell`, "Run the kernel", "pure DOM" or file names; "α lower" names the slider's range instead of "α → 0"; the checkpoint is introduced as a practice quiz.
+- `scripts/render_static_outputs.py`: a cell marked `data-static-figure="none"` stores its text but no figure (it is still run when outputs are rendered). CONTRIBUTING.md says when to use it.
+- Tests: wording pins, the wipe's class, no stored figure, the live chart is drawn on load and after a slider move.
+
+### Course intro-to-hydrology 0.4.3 → 0.4.4
+- Version follows the lesson above; no course content change.
+
 ## 2026-11-30 — Contributor path tested end to end
 
 A new standalone lesson was written as an outside contributor would, by following CONTRIBUTING.md literally in a scratch copy (the test lesson is not in the repository). What that found, and what changed. No lesson content changed; module versions are unchanged.

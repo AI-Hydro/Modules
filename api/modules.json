@@ -3,7 +3,7 @@
     "moduleId": "baseflow-separation",
     "title": "Splitting the Flow: Baseflow Separation",
     "description": "Run the Lyne\u2013Hollick digital filter interactively on a SYNTHETIC hydrograph with a known baseflow \u2014 drag the \u03b1 slider to rewrite the live Python cell, compare filtered vs raw hydrographs side by side, and see why the Baseflow Index is a filter output rather than a measured groundwater fraction.",
-    "version": "0.3.0",
+    "version": "0.4.0",
     "license": "CC-BY-4.0",
     "topic": "baseflow-analysis",
     "level": "intro",
@@ -54,10 +54,10 @@
     "files": [
       {
         "path": "modules/baseflow-separation/module.html",
-        "sha256": "e703349a2d579a12052ac820e865df2cbe2e8c44b10b11cbe6e782d1adf408a0"
+        "sha256": "51cc42d72729db4fa6af7776808c64923f19e55fd13cb5f7e025b0c246eaae02"
       }
     ],
-    "content_sha256": "52235308aed2f440e955d5cf47c04fe8bb22415386fd9fe2996c97ce25d5a5a5"
+    "content_sha256": "8450979291481ac1e12fe4f8445699ae6caa638231d446ccb797b083079041e3"
   },
   {
     "moduleId": "capstone-basin-story",

@@ -13,7 +13,7 @@
     "watershed-runoff": 164
   },
   "max": {
-    "baseflow-separation": 115,
+    "baseflow-separation": 5,
     "capstone-basin-story": 122,
     "course-certificate": 89,
     "dem-to-twi": 148,
