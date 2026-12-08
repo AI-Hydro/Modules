@@ -1,7 +1,7 @@
 {
   "hydrograph-camels": {
     "mode": "headless",
-    "source_sha256": "423d8eb166868ce858c551e50d0879e07af831c1be5d7ad94ecf849bbac02fa0",
+    "source_sha256": "df16010a2e4de896f55f9ce9dbefe5632738d5f7d89c0eb3af5463183ed703e8",
     "figures": 1,
     "python": "3.13.2",
     "numpy": "2.4.6",
