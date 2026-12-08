@@ -92,5 +92,5 @@ test('dem-to-twi: with the bridge present the 3-D scene is requested once, with 
   await Promise.resolve(); await Promise.resolve(); await Promise.resolve();
   assert.equal(counters.setInterval, 0);
   assert.equal(calls.length, 1);
-  assert.equal(calls[0].dem.length, 5);
+  assert.equal(calls[0].dem.length, 32);            /* the SYNTHETIC catchment, not the 5 × 5 worked example */
 });
