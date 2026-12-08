@@ -15,7 +15,7 @@ The table is generated from `modules/*/manifest.json` by `python scripts/gen_doc
 <!-- BEGIN modules-table -->
 | Module | Topic | Level | Time | Version |
 |---|---|---|---|---|
-| [Splitting the Flow: Baseflow Separation](modules/baseflow-separation/) | Baseflow analysis | Intro | 40 min | 0.3.0 |
+| [Splitting the Flow: Baseflow Separation](modules/baseflow-separation/) | Baseflow analysis | Intro | 40 min | 0.4.0 |
 | [Capstone: A Basin's Water Story](modules/capstone-basin-story/) | Catchment analysis | Intro | 60 min | 0.4.0 |
 | [Congratulations: Course Complete](modules/course-certificate/) | Course completion | Intro | 5 min | 0.1.4 |
 | [The Shape of the Land: DEM to TWI](modules/dem-to-twi/) | Terrain analysis | Intro | 55 min | 0.4.1 |

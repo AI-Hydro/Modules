@@ -2,7 +2,7 @@
 
 **Level:** Intro · **Time:** ~40 min · **License:** CC-BY-4.0 · **Course:** [Introduction to Hydrology](../intro-to-hydrology/)
 
-Run the Lyne–Hollick digital filter interactively on a SYNTHETIC hydrograph with a known baseflow — drag the α slider to rewrite the live Python cell, compare filtered vs raw hydrographs side by side, and see why the Baseflow Index is a filter output rather than a measured groundwater fraction.
+Run the Lyne–Hollick digital filter interactively on a SYNTHETIC hydrograph with a known baseflow — drag α and watch the split change against the known baseflow, then run the same filter in Python, and see why the Baseflow Index is a filter output rather than a measured groundwater fraction.
 
 ## What you'll learn
 

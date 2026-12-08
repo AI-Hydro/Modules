@@ -20,7 +20,7 @@ test('baseflow: page shows the computed BFI and the live source after load', () 
   const s = c.makeSyntheticSeries();
   const want = c.baseflowIndex(s.Q, c.lyneHollick(s.Q, 0.925)).toFixed(3);
   assert.equal(els.bfiEstDisplay.textContent, want);
-  assert.ok(els.pathBase.getAttribute('d').length > 1000);
+  assert.ok(els.cmpSvgR.innerHTML.indexOf('id="pathBase"') > 0 && els.cmpSvgR.innerHTML.length > 5000);
 });
 
 test('capstone: the story is filled from computed values on load and when the gauge changes', () => {

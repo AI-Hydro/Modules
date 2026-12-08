@@ -3,7 +3,7 @@
     "courseId": "intro-hydro-2026",
     "title": "Introduction to Hydrology",
     "abstract": "A hands-on, animated tour through the whole hydrologic cycle \u2014 from the first flash of water vapour rising off the ocean, through precipitation, evapotranspiration and runoff generation, to a full basin characterisation at your fingertips. Ten learning modules, each showcasing a different interactive capability of the AI-Hydro learning hub, followed by a personalised certificate of completion.",
-    "version": "0.4.6",
+    "version": "0.4.7",
     "author": "Mohammad Galib, Purdue University",
     "authorAffiliation": "Purdue University",
     "authorUrl": "https://github.com/galib9690",
@@ -135,11 +135,11 @@
     "files": [
       {
         "path": "courses/intro-to-hydrology/course.json",
-        "sha256": "95c7b785e5ccf0d277cf75ad0bf5ab312110c2a1b9820ce1c79ee58a4d284c19"
+        "sha256": "c5df472c398f1799a90dddeb966a4b2bbcdb45806b1b0cf29d00787c3e5c1ad0"
       },
       {
         "path": "modules/baseflow-separation/module.html",
-        "sha256": "e703349a2d579a12052ac820e865df2cbe2e8c44b10b11cbe6e782d1adf408a0"
+        "sha256": "944552d3d09e8c94d2a74dc9db01160729a5549ad57175da4011e48321eb533b"
       },
       {
         "path": "modules/capstone-basin-story/module.html",
@@ -182,7 +182,7 @@
         "sha256": "1dc7fcfe70c1617c5ecec3fe23ae258e441632009f3719b1474327903b892ab6"
       }
     ],
-    "content_sha256": "34187f4d0b26298a1ae30004e6a0a1ace3347993326cdbfed4b25b4da5bc1225",
+    "content_sha256": "f1c5ca245b08b95c03f1c0bdbe0cb85211911fb5813fc9b6270d96c6b84bd00e",
     "updatedAt": "2026-12-08"
   }
 ]
