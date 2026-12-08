@@ -1,8 +1,8 @@
 {
   "moduleId": "water-cycle-in-motion",
   "title": "The Water Cycle in Motion",
-  "description": "Trace a water molecule through all six fluxes — evaporation, transpiration, condensation, precipitation, infiltration, runoff — via a Manim animation and a slider-driven cycle diagram. Compute the dew-point and dry-adiabatic lapse rates from physical constants, then use a mass-conserving bucket to see why P = ET + R + ΔS.",
-  "version": "0.3.0",
+  "description": "Trace a water molecule through all six fluxes — evaporation, transpiration, condensation, precipitation, infiltration, runoff — in a short film and a step-by-step cycle diagram drawn in one side view. Compute the dew-point and dry-adiabatic lapse rates from physical constants, then use a mass-conserving bucket to see why P = ET + R + ΔS.",
+  "version": "0.4.0",
   "license": "CC-BY-4.0",
   "topic": "hydrology-fundamentals",
   "level": "intro",

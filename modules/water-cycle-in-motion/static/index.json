@@ -1,7 +1,7 @@
 {
   "water-cycle-film": {
     "mode": "manim-last-frame",
-    "source_sha256": "91872ae1059a0837304d93c7a1d76c2ad42c464e07fcd383a85e31b3fb50eae9"
+    "source_sha256": "b2fac646b01b9c698b454454cc5584ef8172249f25bc109685aa90fbfd9c76a8"
   },
   "dewpoint-lapse": {
     "mode": "headless",

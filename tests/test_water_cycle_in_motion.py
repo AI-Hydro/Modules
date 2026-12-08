@@ -39,3 +39,27 @@ def test_scrubber_has_a_range_fallback_and_balance_readouts():
     assert 'id="stageRange"' in T and "wireStageRange" in T
     for ident in ['id="bET"', 'id="bR"', 'id="bDS"', 'id="bS"']:
         assert ident in T
+
+
+def test_pictures_are_one_side_view_with_an_ocean_and_follow_the_theme():
+    # the cycle diagram and the film share one composition: ocean on the left, land on the right
+    svg = T[T.index('<svg id="cycleSvg"'):T.index("</svg>", T.index('<svg id="cycleSvg"'))]
+    assert ">ocean<" in svg and "water table" in svg and "groundwater flow" in svg
+    for ident in ["arrow-evap", "arrow-transp", "arrow-cond", "arrow-precip", "arrow-infil", "arrow-runoff", "cloud-glow"]:
+        assert f'id="{ident}"' in svg, ident
+    assert "#" not in re.sub(r"url\(#\w+\)", "", svg).replace('fill="#fff"', "")       # colours are tokens, not literals
+    film = static_cell_sources(T)["water-cycle-film"]
+    assert film.startswith("from manim import *")
+    assert '"ocean"' in film and "groundwater flow" in film and "background_color" in film
+    assert "css:shared/theme.css" in T and "js:shared/theme.js" in T
+    BODY = T[T.index("<body"):T.index("/*@@BEGIN js:shared/ready.js")]            # the lesson's own markup, before the shared scripts
+    for stale in ["Hover to begin", "Plants pump", "plants pump", "without the bridge", "falls back gracefully", "kernel environment",
+                  "none are quoted here", "not quoted here", "The bathtub"]:
+        assert stale not in BODY, stale
+    assert "the plant does not pump it" in BODY
+
+
+def test_bucket_text_reads_its_numbers_from_the_model():
+    js = core_block(T) + "console.log(JSON.stringify(BUCKET));"
+    b = run_node(js)
+    assert f'<span id="bkThr">{b["thr"]}</span>' in T and f'<span id="bkK">{b["k"]}</span>' in T and f'<span id="bkCap">{b["cap"]}</span>' in T

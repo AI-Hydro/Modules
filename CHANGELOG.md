@@ -2,6 +2,24 @@
 
 All notable changes to the learning modules. Versions are per module (`manifest.json` and the manifest embedded in `module.html` carry the same number).
 
+## 2026-12-08 — water-cycle-in-motion: one coherent picture of the cycle, in the reader's theme
+
+Owner review 2026-12-08 (pictures that mix views or do not look like the thing; light theme first) and the course audit of the same day.
+
+### water-cycle-in-motion 0.3.0 → 0.4.0
+- **The film (cell code changed).** The old scene drew the land over the whole width of the sea, so there was no ocean; evaporation rose from the ground, and in the last frame the title sat on "Evaporation" and "Infiltration" on the evaporation arrows. The scene is rewritten as one side view: ocean on the left, land rising to a mountain on the right, a dashed water table in the cut ground. Evaporation rises from the ocean, transpiration from trees, moist air is carried inland to the cloud, rain falls on the slope, infiltration goes down to the water table, and runoff returns to the ocean in a stream and, slowly, through the ground. Labels sit on their own backing and do not overlap. Light background, so the stored frame reads in both themes. The first line of the cell is still `from manim import *`; the full film was rendered once (about 15 s) and the stored last frame re-rendered.
+- **The step-through diagram of section 4** is redrawn in the same composition (it had no ocean either: evaporation left bare ground, runoff ended on land, the cloud carried the word "condensation" twice, and the idle caption said "Hover to begin" although nothing responds to hover). Stage 0 now shows the whole cycle at full strength; each later stage keeps its own path bright and dims the rest. Colours are theme tokens with a light and a dark set.
+- **Follows the host theme** (light, dark, high contrast) through the shared tokens instead of being dark in every theme; the page is light by default. The bucket is drawn with token colours and redraws on a theme change. Hard-coded colours 144 → 55 (the rest are the film's own colours and the two scene palettes).
+- **Bucket (section 3).** The text now says how the bucket works (outlet at 80 mm, outflow 0.3 per day times the depth above it, full at 100 mm; the three numbers are read from the model), the drawing shows the outlet and the level marks, its labels are readable, and "Advance 10 days" is a styled button. Title: "The bucket" (it said "bathtub" above a paragraph about a bucket).
+- **Flux cards.** "Plants pump water" is replaced: evaporation from the leaf pulls the water up. Precipitation mentions ice crystals. Runoff says which part is quick and which is baseflow. The lines that only said "not quoted here" now say what sets the size of each flux; still no magnitudes.
+- Narrow panels: the cell header wraps and the film output no longer widens the page (277 px of sideways scroll at 480 px before).
+- Wording for students: no "kernel environment", "bridge" or "falls back gracefully"; the checkpoint is introduced as a practice quiz; the "Your path" strip is no longer a heading out of order.
+- `scripts/render_static_outputs.py`: the note stored with the film frame is reworded.
+- Tests: the two pictures have an ocean, a water table and all six paths; the diagram uses no colour literals; wording pins; the bucket text agrees with the model.
+
+### Course intro-to-hydrology 0.4.3 → 0.4.4
+- Version follows the lesson above; no course content change.
+
 ## 2026-11-30 — Contributor path tested end to end
 
 A new standalone lesson was written as an outside contributor would, by following CONTRIBUTING.md literally in a scratch copy (the test lesson is not in the repository). What that found, and what changed. No lesson content changed; module versions are unchanged.
