@@ -39,7 +39,7 @@
     "downloadCount": 0,
     "githubReactions": 0,
     "discussionUrl": "",
-    "updatedAt": "2026-11-17",
+    "updatedAt": "2026-12-08",
     "certification": {
       "metadata_complete": true,
       "checks_passed": [
@@ -62,8 +62,8 @@
   {
     "moduleId": "capstone-basin-story",
     "title": "Capstone: A Basin's Water Story",
-    "description": "Synthesis capstone for the Intro to Hydrology course. Choose one of four CAMELS-US basins, compute hydrological signatures (Lyne\u2013Hollick BFI, Richards\u2013Baker flashiness, flow-duration curve) from five years of observed daily flow, run the TWI pipeline on a synthetic hillslope, then narrate the basin's water story through a 6-stage timeline. Every number comes from a cell or from CAMELS.",
-    "version": "0.4.0",
+    "description": "Synthesis capstone for the Intro to Hydrology course. Choose one of four CAMELS-US basins, compute hydrological signatures (Lyne\u2013Hollick BFI, Richards\u2013Baker flashiness, flow-duration curve) from five years of observed daily flow, run the TWI pipeline on a synthetic catchment, then narrate the basin's water story through a 6-stage timeline. Every number comes from a cell or from CAMELS.",
+    "version": "0.4.1",
     "license": "CC-BY-4.0",
     "topic": "catchment-analysis",
     "level": "intro",
@@ -117,10 +117,10 @@
     "files": [
       {
         "path": "modules/capstone-basin-story/module.html",
-        "sha256": "09e159bf1118efb9d11b480529d811e433fa33378ecdd7ef79faf3ed7c1627eb"
+        "sha256": "d12a030a83592080b6ad3b76115c885f02a99986eadb83035ee9d0daa083c54b"
       }
     ],
-    "content_sha256": "aa4abc076aed85bdd89ebd155863894f4a6a8b97ab7b9cec373ca459a4fc52a8"
+    "content_sha256": "bb2153271a0a3aca4363f52c28969e917421df9804d9dbc7252d2b6bcfbd71bb"
   },
   {
     "moduleId": "course-certificate",
@@ -177,7 +177,7 @@
     "moduleId": "dem-to-twi",
     "title": "The Shape of the Land: DEM to TWI",
     "description": "Compute the Topographic Wetness Index from a DEM step by step \u2014 click cells to trace D8 flow paths computed in code, run the full fill \u2192 D8 \u2192 accumulation \u2192 slope \u2192 TWI pipeline on a synthetic hillslope, explore a 3-D terrain, and compare elevation vs wetness with a wipe slider. Includes D8 vs D\u221e and the effect of the slope floor and DEM resolution.",
-    "version": "0.4.2",
+    "version": "0.4.3",
     "license": "CC-BY-4.0",
     "topic": "terrain-analysis",
     "level": "intro",
@@ -229,10 +229,10 @@
     "files": [
       {
         "path": "modules/dem-to-twi/module.html",
-        "sha256": "1215d3426e001f4a1c55b661faa97777ec2082ec7d34cd70fa8b32b8dc9dc7c2"
+        "sha256": "074f756a749735d4e3182ceeea8e1b2939aa77fb8972096d1c8193e2324016a4"
       }
     ],
-    "content_sha256": "0022080e59362ca87a43711b40465e21f3bf30b7720cb0adab830b2b2bf5e416"
+    "content_sha256": "01d67ae5e5dbd6986315356f1de0c79774d54372db75c4be6c2b9ee82ea4a4a1"
   },
   {
     "moduleId": "evapotranspiration-budyko",
@@ -396,7 +396,7 @@
     "downloadCount": 0,
     "githubReactions": 0,
     "discussionUrl": "",
-    "updatedAt": "2026-11-24",
+    "updatedAt": "2026-12-08",
     "certification": {
       "metadata_complete": true,
       "checks_passed": [
@@ -580,7 +580,7 @@
     "downloadCount": 0,
     "githubReactions": 0,
     "discussionUrl": "",
-    "updatedAt": "2026-11-17",
+    "updatedAt": "2026-12-08",
     "certification": {
       "metadata_complete": true,
       "checks_passed": [
@@ -641,7 +641,7 @@
     "downloadCount": 0,
     "githubReactions": 0,
     "discussionUrl": "",
-    "updatedAt": "2026-11-24",
+    "updatedAt": "2026-12-08",
     "certification": {
       "metadata_complete": true,
       "checks_passed": [

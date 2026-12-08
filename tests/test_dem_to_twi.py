@@ -183,13 +183,13 @@ def test_polygon_boundary_ends_at_the_gauge_vertex():
 
 
 def test_forward_claims_match_what_the_capstone_does():
-    """The capstone runs the same steps in a Python cell on its own 24x24 SYNTHETIC hillslope; it has no 3-D scene."""
+    """The capstone runs the same steps in a Python cell on this same 32x32 SYNTHETIC catchment; it has no 3-D scene."""
     cap = module_text("capstone-basin-story")
     assert "scene3d" not in cap and "data-aihydro-scene3d" not in cap
-    assert "SYNTHETIC" in cap and "24×24" in cap
+    assert "SYNTHETIC" in cap and "32×32" in cap
     assert "scene3d</code> for the TWI heatmap" not in T                      # old, false claim
     assert "This view shows elevation only; it is not a TWI map." in T
-    assert "does not use the 3-D view" in T and "different synthetic hillslope (24×24 cells)" in T
+    assert "does not use the 3-D view" in T and "this same SYNTHETIC 32×32 catchment" in T
     assert "run this same pipeline on a synthetic hillslope" not in T
     course = json.load(open(SHARED.parent / "courses/intro-to-hydrology/course.json"))
     order = [m["id"] for m in course["modules"]]

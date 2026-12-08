@@ -1,4 +1,4 @@
-Mean TWI : 7.62  |  Std : 1.31   (576 cells, SYNTHETIC)
-Terciles : lower 7.00 | upper 7.98   (relative classes; absolute thresholds depend on DEM resolution)
+Mean TWI : 5.67  |  Std : 2.39   (1023 cells and the outlet, SYNTHETIC)
+Terciles : lower 4.12 | upper 5.58   (341 cells in each third; relative classes, no fixed thresholds)
 Cells raised by depression filling (> 1 mm): 0
-Saturation-excess runoff is most likely in the upper-tercile cells (TWI > 7.98)
+Saturation-excess runoff is most likely in the upper-third cells (TWI > 5.58)

@@ -2,6 +2,23 @@
 
 All notable changes to the learning modules. Versions are per module (`manifest.json` and the manifest embedded in `module.html` carry the same number).
 
+## 2026-12-08 — capstone-basin-story: the terrain step runs on a catchment, not a formula surface
+
+Course audit of 2026-12-08, figure-realism item F9. Theme migration of this lesson is not part of this change.
+
+### capstone-basin-story 0.4.0 → 0.4.1
+- **Section 4 runs on the same SYNTHETIC catchment as Module 9 (dem-to-twi).** The 24×24 "hillslope" (a tilted plane with a meandering valley, drawn as a blocky heat map) is replaced by a 32×32 catchment built by the slope-area rule of river networks (Flint 1974; DOI gate passed, row in `CITATIONS.verified.md`): branching valleys, ridges between them, one outlet on the south edge. The real Fish River mesh of watershed-runoff was not used because this lesson lets the learner pick any of four basins and only one of them has a mesh; the terrain step is labelled as not being any of the four.
+- **Cell code changed (`capstone-twi`).** It builds the catchment (seeded, heights rounded to a micrometre at every step so the page and the cell build the same surface), then runs the shared D8 pipeline as before. The figure has three panels: elevation with the D8 streams, TWI, and the TWI histogram. The outlet has no downslope cell, so its TWI is set by the slope floor; it is left out of the statistics, the colour scale and the histogram and drawn as a marker. Classes are thirds by rank (341 cells each, boundaries halfway between neighbouring cells of the sorted list). Line 2 is still `import numpy as np`.
+- Printed numbers change with the surface (mean TWI 5.67, std 2.39, 1,023 cells; terciles 4.12 and 5.58); the story step, the checkpoint item and the figure description take them from the same computation.
+- Flint (1974) added to the References; the provenance note describes the catchment.
+- Tests: the page (JavaScript), the cell and the separate copy of the construction in `tests/test_dem_to_twi.py` give the same surface cell by cell; the three classes hold 341 cells each; the outlet is the only cell on the slope floor; the numbers in the figure description are recomputed.
+
+### dem-to-twi 0.4.2 → 0.4.3
+- The "Next step" note said the Capstone uses a different synthetic hillslope of 24×24 cells; it now says the Capstone runs the pipeline on this same SYNTHETIC 32×32 catchment. No other change.
+
+### Course intro-to-hydrology 0.4.8 → 0.4.9
+- Version follows the lessons above; no course content change.
+
 ## 2026-12-08 — dem-to-twi: a terrain that looks like terrain, and one coherent sketch
 
 Course audit of 2026-12-08, figure-realism items F8 and F10. Theme migration of this lesson is not part of this change.

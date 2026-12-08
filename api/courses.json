@@ -3,7 +3,7 @@
     "courseId": "intro-hydro-2026",
     "title": "Introduction to Hydrology",
     "abstract": "A hands-on, animated tour through the whole hydrologic cycle \u2014 from the first flash of water vapour rising off the ocean, through precipitation, evapotranspiration and runoff generation, to a full basin characterisation at your fingertips. Ten learning modules, each showcasing a different interactive capability of the AI-Hydro learning hub, followed by a personalised certificate of completion.",
-    "version": "0.4.8",
+    "version": "0.4.9",
     "author": "Mohammad Galib, Purdue University",
     "authorAffiliation": "Purdue University",
     "authorUrl": "https://github.com/galib9690",
@@ -135,7 +135,7 @@
     "files": [
       {
         "path": "courses/intro-to-hydrology/course.json",
-        "sha256": "1fdcf5607e94104e37185834baacf4dc5cbfdf3bec7625f7de1a6ceb78da6015"
+        "sha256": "70d02b4d042b23f7b685b3e0d40f17df79e03c4d818291255aac897778b977f6"
       },
       {
         "path": "modules/baseflow-separation/module.html",
@@ -143,7 +143,7 @@
       },
       {
         "path": "modules/capstone-basin-story/module.html",
-        "sha256": "09e159bf1118efb9d11b480529d811e433fa33378ecdd7ef79faf3ed7c1627eb"
+        "sha256": "d12a030a83592080b6ad3b76115c885f02a99986eadb83035ee9d0daa083c54b"
       },
       {
         "path": "modules/course-certificate/module.html",
@@ -151,7 +151,7 @@
       },
       {
         "path": "modules/dem-to-twi/module.html",
-        "sha256": "1215d3426e001f4a1c55b661faa97777ec2082ec7d34cd70fa8b32b8dc9dc7c2"
+        "sha256": "074f756a749735d4e3182ceeea8e1b2939aa77fb8972096d1c8193e2324016a4"
       },
       {
         "path": "modules/evapotranspiration-budyko/module.html",
@@ -182,7 +182,7 @@
         "sha256": "1dc7fcfe70c1617c5ecec3fe23ae258e441632009f3719b1474327903b892ab6"
       }
     ],
-    "content_sha256": "ac47426235c57fc072285507baddb928b602421986c2c32ad1901644d09cd384",
+    "content_sha256": "3685eef2754af91a0702d06fe32e8bb3f23002c248ad6b545c1a322a3dd8f9e3",
     "updatedAt": "2026-12-08"
   }
 ]

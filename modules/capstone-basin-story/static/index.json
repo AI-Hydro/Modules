@@ -17,7 +17,7 @@
   },
   "capstone-twi": {
     "mode": "headless",
-    "source_sha256": "3dab24345b658b0cc3ac77d7c6246709c8a244d832ecfc3a8069f09e5abfcfa3",
+    "source_sha256": "3f2ab1d397a37596c7cf6e61ab5c705f9467dc41aed6053fd9d9772f764cf2b4",
     "figures": 1,
     "python": "3.13.2",
     "numpy": "2.4.6",
